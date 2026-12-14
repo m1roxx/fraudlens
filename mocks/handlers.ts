@@ -14,6 +14,7 @@ import type {
   ReviewStatus,
   Scenario,
   User,
+  UserRoleUpdate,
   UserUpdate,
 } from '@/shared/api';
 import { readMockSettings } from '@/shared/config';
@@ -111,6 +112,7 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     return db.users.find((user) => user.id === token.slice(TOKEN_PREFIX.length)) ?? null;
   };
   const unauthorized = () => error(401, 'unauthorized', 'Sign in to continue.');
+  const forbidden = () => error(403, 'forbidden', 'Only an administrator can do this.');
 
   return [
     http.post(api('/auth/login'), async ({ request }) => {
@@ -138,6 +140,28 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       if (body.name !== undefined) user.name = body.name;
       if (body.organization !== undefined) user.organization = body.organization;
       return json(toUser(user));
+    }),
+
+    http.get(api('/users'), async ({ request }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      if (user.role !== 'admin') return forbidden();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      return json(db.users.map(toUser));
+    }),
+
+    http.patch(api('/users/:userId'), async ({ request, params }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      if (user.role !== 'admin') return forbidden();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const target = db.users.find((candidate) => candidate.id === params.userId);
+      if (!target) return error(404, 'not_found', 'No such user.');
+      if (target.id === user.id) return error(409, 'own_role', 'You cannot change your own role.');
+      target.role = ((await request.json()) as UserRoleUpdate).role;
+      return json(toUser(target));
     }),
 
     http.get(api('/calls'), async ({ request }) => {

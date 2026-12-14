@@ -16,7 +16,8 @@
     "settings": "Settings",
     "signOut": "Sign out",
     "main": "Main navigation",
-    "account": "Account menu"
+    "account": "Account menu",
+    "users": "Users"
   },
   "auth": {
     "title": "Sign in",
@@ -27,8 +28,10 @@
     "passwordRequired": "Enter the password.",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
-    "demoHint": "The mock API is on: the form is filled in with the demo account.",
-    "sessionExpired": "The session has expired. Sign in again."
+    "demoHint": "The mock API is on. Choose a demo account:",
+    "sessionExpired": "The session has expired. Sign in again.",
+    "demoAnalyst": "Analyst",
+    "demoAdmin": "Administrator"
   },
   "profile": {
     "title": "Profile",
@@ -201,5 +204,23 @@
     "title": "Page not found",
     "body": "The address may be wrong, or the page has been moved.",
     "back": "Go to the dashboard"
+  },
+  "role": {
+    "analyst": "Analyst",
+    "admin": "Administrator"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Accounts of the console and their roles. Only administrators see this page.",
+    "you": "you",
+    "roleLabel": "Role of {{name}}",
+    "roleChanged": "{{name}} is now: {{role}}",
+    "roleFailed": "The role of {{name}} was not changed.",
+    "empty": "No users yet"
+  },
+  "forbidden": {
+    "title": "No access",
+    "body": "This page is for administrators only.",
+    "back": "To the dashboard"
   }
 }

@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
-import { selectIsAuthenticated } from '@/entities/session';
+import { selectIsAuthenticated, useGetMeQuery } from '@/entities/session';
+import type { Role } from '@/shared/api';
 import { routes } from '@/shared/config';
 
 import { AppLayout } from './layouts/AppLayout';
@@ -15,6 +16,8 @@ const CallsPage = lazy(() => import('@/pages/calls'));
 const ExperimentsPage = lazy(() => import('@/pages/experiments'));
 const NotificationsPage = lazy(() => import('@/pages/notifications'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
+const UsersPage = lazy(() => import('@/pages/users'));
+const ForbiddenPage = lazy(() => import('@/pages/forbidden'));
 const NotFoundPage = lazy(() => import('@/pages/not-found'));
 
 /** Lets signed-in users through and sends everyone else to the login page. */
@@ -26,6 +29,17 @@ function ProtectedLayout() {
     return <Navigate to={routes.login} replace state={{ from: location.pathname + location.search }} />;
   }
   return <AppLayout />;
+}
+
+/**
+ * Opens a page only to one role. The navigation hides the link as well, but
+ * the address can be typed by hand, so the route is guarded too. The server
+ * has the last word: it answers 403 whatever the client shows.
+ */
+function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+  const { data: user, isLoading } = useGetMeQuery();
+  if (isLoading || !user) return null;
+  return user.role === role ? children : <ForbiddenPage />;
 }
 
 export function AppRouter() {
@@ -40,6 +54,14 @@ export function AppRouter() {
           <Route path={`${routes.calls}/:callId`} element={<CallsPage />} />
           <Route path={routes.experiments} element={<ExperimentsPage />} />
           <Route path={routes.notifications} element={<NotificationsPage />} />
+          <Route
+            path={routes.users}
+            element={
+              <RequireRole role="admin">
+                <UsersPage />
+              </RequireRole>
+            }
+          />
           <Route path={routes.settings} element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

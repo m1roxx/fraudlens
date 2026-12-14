@@ -4,7 +4,9 @@ type Schemas = components['schemas'];
 
 export type ErrorBody = Schemas['ErrorBody'];
 export type User = Schemas['User'];
+export type Role = Schemas['Role'];
 export type UserUpdate = Schemas['UserUpdate'];
+export type UserRoleUpdate = Schemas['UserRoleUpdate'];
 export type LoginRequest = Schemas['LoginRequest'];
 export type LoginResponse = Schemas['LoginResponse'];
 export type CallLanguage = Schemas['CallLanguage'];

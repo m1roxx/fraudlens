@@ -30,6 +30,8 @@ export interface MockDb {
 
 export const DEMO_EMAIL = 'researcher@fraudlens.dev';
 export const DEMO_PASSWORD = 'demo1234';
+/** The administrator of the demo: the same password, the extra Users page. */
+export const DEMO_ADMIN_EMAIL = 'admin@fraudlens.dev';
 
 type Line = [speaker: TranscriptSegment['speaker'], text: string, flagged?: boolean];
 
@@ -215,6 +217,30 @@ export function createDb(now: number = Date.now()): MockDb {
         password: DEMO_PASSWORD,
         name: 'Demo Researcher',
         organization: 'Astana IT University',
+        role: 'analyst',
+      },
+      {
+        id: 'u-2',
+        email: DEMO_ADMIN_EMAIL,
+        password: DEMO_PASSWORD,
+        name: 'Demo Administrator',
+        organization: 'Astana IT University',
+        role: 'admin',
+      },
+      {
+        id: 'u-3',
+        email: 'annotator@fraudlens.dev',
+        password: DEMO_PASSWORD,
+        name: 'Aigerim Annotator',
+        organization: 'Astana IT University',
+        role: 'analyst',
+      },
+      {
+        id: 'u-4',
+        email: 'reviewer@fraudlens.dev',
+        password: DEMO_PASSWORD,
+        name: 'Daniyar Reviewer',
+        organization: 'Partner bank, anti-fraud unit',
         role: 'analyst',
       },
     ],

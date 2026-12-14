@@ -23,7 +23,7 @@ page are placeholders and are marked as such in the interface.
 
 | Module of the assignment | What FraudLens does |
 |---|---|
-| Authentication and profile | Sign-in with validation, protected routes, session expiry, profile editing |
+| Authentication and profile | Sign-in with validation, protected routes, session expiry, profile editing; two roles, analyst and administrator |
 | Dashboard and analytics | Key figures, calls per day by verdict, fraud scenarios, languages |
 | Project or task management | Queue of calls to review: search, filters, paging, call details, the analyst's decision |
 | Data visualisation | Comparison of models by F1, ROC-AUC, EER and delay; accuracy against time to alert |
@@ -66,9 +66,9 @@ lists how slices communicate at run time without importing each other.*
 | Layer | Responsibility | Slices |
 |---|---|---|
 | `app` | Entry point, store, providers, routes, layout, reactions that involve several slices | — |
-| `pages` | One screen: owns its data and composes lower layers | login, dashboard, calls, experiments, notifications, settings |
-| `features` | One user action with business value | login, logout, edit-profile, filter-calls, review-call, notification-inbox, switch-theme, switch-language, simulate-api |
-| `entities` | A business object: requests, state, basic presentation | session, call, notification |
+| `pages` | One screen: owns its data and composes lower layers | login, dashboard, calls, experiments, notifications, users, settings |
+| `features` | One user action with business value | login, logout, edit-profile, filter-calls, review-call, change-user-role, notification-inbox, switch-theme, switch-language, simulate-api |
+| `entities` | A business object: requests, state, basic presentation | session, user, call, notification |
 | `shared` | Code without business meaning | api, ui, lib, i18n, config |
 
 The `widgets` layer of FSD is left out deliberately. No block of interface is reused on several pages yet,
@@ -105,6 +105,8 @@ Six functional modules are implemented. Three of them show independence best:
 
 1. **Authentication.** `entities/session` holds the token and the requests; `features/login` is the form;
    the guard in `app/router.tsx` redirects anonymous users and returns them to the requested page.
+   The Users page is open only to administrators: the link is hidden, the route is guarded, and the
+   API answers 403 to an analyst.
 2. **Call review.** `pages/calls` combines the list, the filters kept in the URL, and the details panel
    with the transcript, the score of every modality and the decision buttons.
 3. **Notifications.** `entities/notification` merges server notifications with those raised inside the
@@ -169,9 +171,9 @@ invalidates the cache tag `Analytics`; the dashboard provides this tag and refet
 in the `app` layer reacts to the result of the mutation and dispatches `notificationAdded` of the
 notification entity. Both sides know only a shared tag name or an action.
 
-**Tests.** Twelve tests cover this behaviour against the mock server: login and wrong password, session
-expiry, the optimistic update, its rollback, the notification raised by the listener, form validation and
-the risk levels.
+**Tests.** Fifteen tests cover this behaviour against the mock server: login and wrong password, session
+expiry, the optimistic update, its rollback, the notification raised by the listener, the refusal given to
+an analyst, a role change and its rollback, form validation and the risk levels.
 
 ## 5. Architectural evaluation
 
@@ -236,8 +238,8 @@ communication between slices, and RTK Query covers the server cache in the same 
 
 ## 6. Conclusion
 
-The result is a working single-page application with six functional modules built from 3 entities,
-9 features and 7 pages, with enforced boundaries between them, a typed API contract, complete handling of
+The result is a working single-page application with six functional modules built from 4 entities,
+10 features and 9 pages, with enforced boundaries between them, a typed API contract, complete handling of
 asynchronous states and two decoupled ways of communication between slices. The same core is ready for
 the next steps of the thesis: an annotation screen, analysis of uploaded audio and a streaming risk score
 are each a new page with its features, and the real analysis service replaces the mock through one

@@ -5,6 +5,7 @@ import {
   PhoneCallIcon,
   SignOutIcon,
   SquaresFourIcon,
+  UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,8 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { useLogout } from '@/features/logout';
 import { NotificationBell } from '@/features/notification-inbox';
 import { useGetMeQuery, UserAvatar } from '@/entities/session';
+import { RoleBadge } from '@/entities/user';
+import type { Role } from '@/shared/api';
 import { routes } from '@/shared/config';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -32,8 +35,12 @@ const NAV = [
   { to: routes.calls, key: 'calls', Icon: PhoneCallIcon },
   { to: routes.experiments, key: 'experiments', Icon: FlaskIcon },
   { to: routes.notifications, key: 'notifications', Icon: BellIcon },
+  { to: routes.users, key: 'users', Icon: UsersThreeIcon, only: 'admin' },
   { to: routes.settings, key: 'settings', Icon: GearSixIcon },
 ] as const;
+
+/** The links the role may see. The routes and the server check the role again. */
+const navFor = (role: Role | undefined) => NAV.filter((item) => !('only' in item) || item.only === role);
 
 function UserMenu() {
   const { t } = useTranslation();
@@ -53,6 +60,9 @@ function UserMenu() {
             <DropdownMenuLabel>
               <p className="truncate font-medium">{user.name}</p>
               <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
+              <p className="mt-1.5">
+                <RoleBadge role={user.role} />
+              </p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
           </>
@@ -75,6 +85,8 @@ function UserMenu() {
 /** The shell of every signed-in page: navigation, header and the page itself. */
 export function AppLayout() {
   const { t } = useTranslation();
+  const { data: user } = useGetMeQuery();
+  const nav = navFor(user?.role);
 
   return (
     <div className="flex min-h-svh flex-col lg:flex-row">
@@ -86,7 +98,7 @@ export function AppLayout() {
             FraudLens
           </div>
           <nav aria-label={t('nav.main')} className="flex flex-col gap-1 px-2">
-            {NAV.map(({ to, key, Icon }) => (
+            {nav.map(({ to, key, Icon }) => (
               <NavLink
                 key={key}
                 to={to}
@@ -131,9 +143,10 @@ export function AppLayout() {
       {/* Phones and tablets: a tab bar within reach of the thumb. */}
       <nav
         aria-label={t('nav.main')}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
       >
-        {NAV.map(({ to, key, Icon }) => (
+        {nav.map(({ to, key, Icon }) => (
           <NavLink
             key={key}
             to={to}

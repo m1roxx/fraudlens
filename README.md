@@ -35,8 +35,13 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. The login form is filled in with the demo account of the mock API
-(`researcher@fraudlens.dev`); press **Sign in**.
+Open http://localhost:5173. The mock API has a demo account for each role; choose one on the login
+page and press **Sign in**.
+
+| Role | Account | What is different |
+|---|---|---|
+| Analyst | `researcher@fraudlens.dev` | Reviews calls; the Users page answers "No access" |
+| Administrator | `admin@fraudlens.dev` | Also sees the Users page and changes the roles of other users |
 
 ## Scripts
 

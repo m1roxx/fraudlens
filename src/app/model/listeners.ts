@@ -1,6 +1,7 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit';
 import { toast } from 'sonner';
 
+import { changeUserRoleApi } from '@/features/change-user-role';
 import { reviewCallApi } from '@/features/review-call';
 import { notificationAdded } from '@/entities/notification';
 import { baseApi, sessionExpired } from '@/shared/api';
@@ -31,6 +32,22 @@ export function createAppListeners() {
       const body = i18n.t('review.failedBody', { id: action.meta.arg.originalArgs.id });
       api.dispatch(notificationAdded({ kind: 'error', title: i18n.t('review.failedTitle'), body }));
       toast.error(body);
+    },
+  });
+
+  // change-user-role -> toast: the feature only sends the request.
+  listeners.startListening({
+    matcher: changeUserRoleApi.endpoints.changeUserRole.matchFulfilled,
+    effect: (action) => {
+      const { name, role } = action.meta.arg.originalArgs;
+      toast.success(i18n.t('users.roleChanged', { name, role: i18n.t(`role.${role}`) }));
+    },
+  });
+
+  listeners.startListening({
+    matcher: changeUserRoleApi.endpoints.changeUserRole.matchRejected,
+    effect: (action) => {
+      toast.error(i18n.t('users.roleFailed', { name: action.meta.arg.originalArgs.name }));
     },
   });
 

@@ -21,9 +21,9 @@ All three are ESLint errors (`pnpm lint`), so the structure cannot erode silentl
 | Layer | Responsibility | Slices in this project |
 |---|---|---|
 | `app` | Starts the app and connects everything: store, providers, routes, layout, reactions that involve several slices | — (segments: `model`, `layouts`) |
-| `pages` | One screen each. Owns the data of the screen and composes features and entities | `login`, `dashboard`, `calls`, `experiments`, `notifications`, `settings`, `not-found` |
-| `features` | A user action with business value | `login`, `logout`, `edit-profile`, `filter-calls`, `review-call`, `notification-inbox`, `switch-theme`, `switch-language`, `simulate-api` |
-| `entities` | A business object: its requests, state and basic presentation | `session`, `call`, `notification` |
+| `pages` | One screen each. Owns the data of the screen and composes features and entities | `login`, `dashboard`, `calls`, `experiments`, `notifications`, `users`, `settings`, `forbidden`, `not-found` |
+| `features` | A user action with business value | `login`, `logout`, `edit-profile`, `filter-calls`, `review-call`, `change-user-role`, `notification-inbox`, `switch-theme`, `switch-language`, `simulate-api` |
+| `entities` | A business object: its requests, state and basic presentation | `session`, `user`, `call`, `notification` |
 | `shared` | Reusable code without business meaning | — (segments: `api`, `ui`, `lib`, `i18n`, `config`) |
 
 The `widgets` layer of FSD is not used: no block of UI is reused across pages yet, and FSD itself advises
@@ -36,7 +36,7 @@ functional modules map to slices like this:
 
 | Functional module | Slices |
 |---|---|
-| Authentication and profile | `entities/session`, `features/login`, `features/logout`, `features/edit-profile`, `pages/login` |
+| Authentication, profile and roles | `entities/session`, `entities/user`, `features/login`, `features/logout`, `features/edit-profile`, `features/change-user-role`, `pages/login`, `pages/users`, `pages/forbidden` |
 | Dashboard and analytics | `pages/dashboard` |
 | Call (task) management | `entities/call`, `features/filter-calls`, `features/review-call`, `pages/calls` |
 | Data visualisation | `pages/experiments`, charts of `pages/dashboard` |
