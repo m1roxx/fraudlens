@@ -1,0 +1,402 @@
+openapi: 3.1.0
+info:
+  title: FraudLens API
+  version: 0.1.0
+  description: >
+    Contract between the FraudLens frontend and the call-analysis service.
+    The frontend generates its types from this file (`pnpm gen:api`) and the
+    MSW mock in `mocks/` implements it, so a real backend only has to follow
+    the same contract.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: users
+  - name: calls
+  - name: analytics
+  - name: experiments
+  - name: notifications
+
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /users/me:
+    get:
+      tags: [users]
+      operationId: getMe
+      responses:
+        '200':
+          description: The current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [users]
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserUpdate' }
+      responses:
+        '200':
+          description: The updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /calls:
+    get:
+      tags: [calls]
+      operationId: listCalls
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ReviewStatus' }
+        - name: language
+          in: query
+          schema: { $ref: '#/components/schemas/CallLanguage' }
+        - name: q
+          in: query
+          description: Full-text search over the call id and the transcript.
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        '200':
+          description: A page of calls, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallPage' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /calls/{callId}:
+    get:
+      tags: [calls]
+      operationId: getCall
+      parameters:
+        - $ref: '#/components/parameters/CallId'
+      responses:
+        '200':
+          description: The call with its transcript
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /calls/{callId}/review:
+    post:
+      tags: [calls]
+      operationId: reviewCall
+      parameters:
+        - $ref: '#/components/parameters/CallId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewRequest' }
+      responses:
+        '200':
+          description: The call after the review
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /analytics/summary:
+    get:
+      tags: [analytics]
+      operationId: getAnalyticsSummary
+      responses:
+        '200':
+          description: Aggregates over all calls
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalyticsSummary' }
+
+  /experiments:
+    get:
+      tags: [experiments]
+      operationId: getExperiments
+      responses:
+        '200':
+          description: Model comparison and the streaming trade-off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExperimentsReport' }
+
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      responses:
+        '200':
+          description: Notifications of the current user, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Notification' }
+
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      operationId: readAllNotifications
+      responses:
+        '204':
+          description: All notifications are marked as read
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    CallId:
+      name: callId
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+
+  schemas:
+    ErrorBody:
+      type: object
+      required: [detail, code]
+      properties:
+        detail: { type: string }
+        code: { type: string }
+
+    Role:
+      type: string
+      enum: [analyst, admin]
+
+    User:
+      type: object
+      required: [id, email, name, organization, role]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        name: { type: string }
+        organization: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+
+    UserUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        organization: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+
+    CallLanguage:
+      type: string
+      enum: [ru, kk, mixed]
+      description: Language of the call; `mixed` is Kazakh-Russian code-switching.
+
+    Scenario:
+      type: string
+      enum: [bank, police, operator, government, none]
+      description: Social-engineering scenario; `none` for legitimate calls.
+
+    Verdict:
+      type: string
+      enum: [fraud, legit]
+
+    ReviewStatus:
+      type: string
+      enum: [pending, confirmed_fraud, confirmed_legit]
+
+    ModalityScores:
+      type: object
+      description: Fraud probabilities in [0, 1] per modality and after fusion.
+      required: [text, audio, spoof, fused]
+      properties:
+        text: { type: number, description: Transcript classifier. }
+        audio: { type: number, description: Acoustic classifier. }
+        spoof: { type: number, description: Synthetic-speech detector. }
+        fused: { type: number, description: Multimodal fusion. }
+
+    CallSummary:
+      type: object
+      required:
+        [id, startedAt, durationSec, language, scenario, scores, predicted, detectionDelaySec, reviewStatus]
+      properties:
+        id: { type: string }
+        startedAt: { type: string, format: date-time }
+        durationSec: { type: integer }
+        language: { $ref: '#/components/schemas/CallLanguage' }
+        scenario: { $ref: '#/components/schemas/Scenario' }
+        scores: { $ref: '#/components/schemas/ModalityScores' }
+        predicted: { $ref: '#/components/schemas/Verdict' }
+        detectionDelaySec:
+          type: [number, 'null']
+          description: Seconds from the start of the call to the alert; null if no alert was raised.
+        reviewStatus: { $ref: '#/components/schemas/ReviewStatus' }
+
+    TranscriptSegment:
+      type: object
+      required: [offsetSec, speaker, text, flagged]
+      properties:
+        offsetSec: { type: number }
+        speaker: { type: string, enum: [caller, callee] }
+        text: { type: string }
+        flagged: { type: boolean, description: The segment contains a key fraud phrase. }
+
+    CallDetail:
+      allOf:
+        - $ref: '#/components/schemas/CallSummary'
+        - type: object
+          required: [transcript, reviewedBy]
+          properties:
+            transcript:
+              type: array
+              items: { $ref: '#/components/schemas/TranscriptSegment' }
+            reviewedBy: { type: [string, 'null'] }
+
+    CallPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CallSummary' }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+
+    ReviewRequest:
+      type: object
+      required: [label]
+      properties:
+        label: { $ref: '#/components/schemas/Verdict' }
+
+    AnalyticsSummary:
+      type: object
+      required:
+        [totalCalls, fraudDetected, pendingReview, reviewed, avgDetectionDelaySec, timeline, scenarios, languages]
+      properties:
+        totalCalls: { type: integer }
+        fraudDetected: { type: integer }
+        pendingReview: { type: integer }
+        reviewed: { type: integer }
+        avgDetectionDelaySec: { type: number }
+        timeline:
+          type: array
+          items:
+            type: object
+            required: [date, fraud, legit]
+            properties:
+              date: { type: string, format: date }
+              fraud: { type: integer }
+              legit: { type: integer }
+        scenarios:
+          type: array
+          items:
+            type: object
+            required: [scenario, count]
+            properties:
+              scenario: { $ref: '#/components/schemas/Scenario' }
+              count: { type: integer }
+        languages:
+          type: array
+          items:
+            type: object
+            required: [language, count]
+            properties:
+              language: { $ref: '#/components/schemas/CallLanguage' }
+              count: { type: integer }
+
+    ModelId:
+      type: string
+      enum: [text_only, audio_only, early_fusion, late_fusion, attention_fusion]
+
+    ModelResult:
+      type: object
+      required: [id, f1, rocAuc, eer, delaySec]
+      properties:
+        id: { $ref: '#/components/schemas/ModelId' }
+        f1: { type: number }
+        rocAuc: { type: number }
+        eer: { type: number, description: Equal error rate; lower is better. }
+        delaySec: { type: number, description: Mean time to alert; lower is better. }
+
+    StreamingPoint:
+      type: object
+      required: [windowSec, f1, delaySec]
+      properties:
+        windowSec: { type: number }
+        f1: { type: number }
+        delaySec: { type: number }
+
+    ExperimentsReport:
+      type: object
+      required: [synthetic, models, streaming]
+      properties:
+        synthetic:
+          type: boolean
+          description: True while the numbers are placeholders and not experimental results.
+        models:
+          type: array
+          items: { $ref: '#/components/schemas/ModelResult' }
+        streaming:
+          type: array
+          items: { $ref: '#/components/schemas/StreamingPoint' }
+
+    NotificationKind:
+      type: string
+      enum: [info, success, warning, error]
+
+    Notification:
+      type: object
+      required: [id, kind, title, body, createdAt, read]
+      properties:
+        id: { type: string }
+        kind: { $ref: '#/components/schemas/NotificationKind' }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }

@@ -1,0 +1,205 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "save": "Save",
+    "retry": "Try again",
+    "close": "Close",
+    "errorTitle": "Could not load the data",
+    "networkError": "The server did not answer. Check the connection and try again."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "calls": "Calls",
+    "experiments": "Experiments",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "main": "Main navigation",
+    "account": "Account menu"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Research console for telephone fraud detection",
+    "email": "Email",
+    "emailInvalid": "Enter a valid email address.",
+    "password": "Password",
+    "passwordRequired": "Enter the password.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "demoHint": "The mock API is on: the form is filled in with the demo account.",
+    "sessionExpired": "The session has expired. Sign in again."
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "How your name appears in reviews.",
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "organization": "Organization",
+    "saved": "Profile saved"
+  },
+  "call": {
+    "risk": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "status": {
+      "pending": "Pending review",
+      "confirmed_fraud": "Confirmed fraud",
+      "confirmed_legit": "Confirmed legitimate"
+    },
+    "modality": {
+      "text": "Text (transcript)",
+      "audio": "Audio (acoustics)",
+      "spoof": "Synthetic speech",
+      "fused": "Fused score"
+    },
+    "speaker": {
+      "caller": "Caller",
+      "callee": "Subscriber"
+    },
+    "keyPhrase": "key phrase",
+    "language": {
+      "ru": "Russian",
+      "kk": "Kazakh",
+      "mixed": "Kazakh + Russian"
+    },
+    "scenario": {
+      "bank": "Bank security",
+      "police": "Law enforcement",
+      "operator": "Mobile operator",
+      "government": "Government service",
+      "none": "—"
+    },
+    "verdict": {
+      "fraud": "Fraud",
+      "legit": "Legitimate"
+    }
+  },
+  "calls": {
+    "title": "Calls",
+    "description": "Analysed calls with the scores of every modality. Open a call to read the transcript and record a decision.",
+    "searchPlaceholder": "Search by id or transcript",
+    "filterStatus": "Review status",
+    "allStatuses": "All statuses",
+    "filterLanguage": "Language",
+    "allLanguages": "All languages",
+    "columns": {
+      "id": "Call",
+      "started": "Started",
+      "language": "Language",
+      "scenario": "Scenario",
+      "risk": "Risk",
+      "status": "Status"
+    },
+    "emptyTitle": "No calls match the filters",
+    "emptyHint": "Change the search text or reset the filters.",
+    "pageInfo": "Page {{page}} of {{pages}} · {{total}} calls",
+    "previous": "Previous",
+    "next": "Next",
+    "backToList": "Back to the list",
+    "detail": {
+      "verdict": "Model verdict",
+      "scenario": "Scenario",
+      "alertAfter": "Alert raised after",
+      "noAlert": "No alert",
+      "reviewedBy": "Reviewed by",
+      "scores": "Fraud probability by modality",
+      "transcript": "Transcript",
+      "decision": "Your decision"
+    }
+  },
+  "review": {
+    "confirmFraud": "Confirm fraud",
+    "markLegit": "Mark as legitimate",
+    "doneTitle": "Review saved",
+    "doneFraud": "Call {{id}} is confirmed as fraud.",
+    "doneLegit": "Call {{id}} is marked as legitimate.",
+    "failedTitle": "Review was not saved",
+    "failedBody": "The decision on call {{id}} was rolled back. Try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Messages from the service and events from this session.",
+    "open": "Notifications, unread: {{value}}",
+    "unread": "unread",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet",
+    "viewAll": "View all"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Profile, appearance and developer tools.",
+    "appearanceTitle": "Appearance",
+    "appearanceDescription": "Saved in this browser.",
+    "language": "Language",
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "api": {
+      "title": "Mock API",
+      "description": "Slow the API down or make it fail to see loading states, error states and the rollback of optimistic updates.",
+      "latency": "Response delay",
+      "ms": "{{value}} ms",
+      "failureRate": "Share of failed requests"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Calls analysed over the last 14 days.",
+    "totalCalls": "Calls analysed",
+    "totalCallsHint": "Synthetic demo corpus",
+    "fraudDetected": "Flagged as fraud",
+    "fraudShare": "{{share}} of all calls",
+    "pendingReview": "Waiting for review",
+    "reviewed": "Reviewed: {{value}}",
+    "avgDelay": "Mean time to alert",
+    "avgDelayHint": "From the start of the call",
+    "seconds": "{{value}} s",
+    "calls": "Calls",
+    "timelineTitle": "Calls per day",
+    "timelineDescription": "By the verdict of the fused model.",
+    "scenariosTitle": "Fraud scenarios",
+    "scenariosDescription": "Who the caller pretends to be.",
+    "languagesTitle": "Languages",
+    "languagesDescription": "All calls, by the language of the conversation."
+  },
+  "experiments": {
+    "title": "Experiments",
+    "description": "Single-modality models against the multimodal fusion strategies.",
+    "syntheticTitle": "Placeholder numbers",
+    "syntheticBody": "These values only illustrate the interface. They are not experimental results.",
+    "comparisonTitle": "Model comparison",
+    "higherIsBetter": "Higher is better. The best model is highlighted.",
+    "lowerIsBetter": "Lower is better. The best model is highlighted.",
+    "tableTitle": "All metrics",
+    "tableDescription": "The best value in every column is in bold.",
+    "modelColumn": "Model",
+    "metric": {
+      "f1": "F1",
+      "rocAuc": "ROC-AUC",
+      "eer": "EER",
+      "delaySec": "Delay, s"
+    },
+    "model": {
+      "text_only": "Text only",
+      "audio_only": "Audio only",
+      "early_fusion": "Early fusion",
+      "late_fusion": "Late fusion",
+      "attention_fusion": "Attention fusion"
+    },
+    "streamingTitle": "Streaming mode: accuracy against time to alert",
+    "streamingDescription": "Each point is a sliding-window length. A longer window is more accurate but warns the subscriber later.",
+    "windowLabel": "{{value}} s window",
+    "delayAxis": "Mean time to alert, s"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address may be wrong, or the page has been moved.",
+    "back": "Go to the dashboard"
+  }
+}

@@ -1,0 +1,217 @@
+import { delay, http, HttpResponse, type HttpHandler } from 'msw';
+
+import type {
+  AnalyticsSummary,
+  CallDetail,
+  CallLanguage,
+  CallPage,
+  CallSummary,
+  ErrorBody,
+  ExperimentsReport,
+  LoginRequest,
+  LoginResponse,
+  ReviewRequest,
+  ReviewStatus,
+  Scenario,
+  User,
+  UserUpdate,
+} from '@/shared/api';
+import { readMockSettings } from '@/shared/config';
+
+import { createDb, TIMELINE_DAYS, type MockDb, type StoredCall, type StoredUser } from './db';
+
+/** Matches the API on any origin, so the same handlers serve the browser and the tests. */
+const api = (path: string) => `*/api/v1${path}`;
+
+const TOKEN_PREFIX = 'mock.';
+
+// The handlers return plain `Response`s: a typed one would tie every handler to a single body type.
+const json = (body: unknown, status = 200): Response => HttpResponse.json(body as never, { status });
+
+const error = (status: number, code: string, detail: string) => json({ code, detail } satisfies ErrorBody, status);
+
+/**
+ * Applies the latency and failure rate chosen on the Settings page.
+ * Returns an error response when this request should fail.
+ */
+async function simulateNetwork() {
+  const { latencyMs, failureRate } = readMockSettings();
+  if (latencyMs > 0) await delay(latencyMs);
+  if (Math.random() < failureRate) {
+    return error(503, 'simulated_failure', 'The service is temporarily unavailable (simulated).');
+  }
+  return null;
+}
+
+const toUser = ({ password: _password, ...user }: StoredUser): User => user;
+
+const toSummary = ({ transcript: _t, reviewedBy: _r, groundTruth: _g, ...summary }: StoredCall): CallSummary =>
+  summary;
+
+const toDetail = ({ groundTruth: _g, ...detail }: StoredCall): CallDetail => detail;
+
+function buildSummary(db: MockDb, now: number): AnalyticsSummary {
+  const { calls } = db;
+  const alerts = calls.filter((call) => call.detectionDelaySec !== null);
+
+  const days = Array.from({ length: TIMELINE_DAYS }, (_, index) => {
+    const date = new Date(now - (TIMELINE_DAYS - 1 - index) * 24 * 60 * 60 * 1000);
+    return { date: date.toISOString().slice(0, 10), fraud: 0, legit: 0 };
+  });
+  const byDate = new Map(days.map((day) => [day.date, day]));
+  const scenarios = new Map<Scenario, number>();
+  const languages = new Map<CallLanguage, number>();
+
+  for (const call of calls) {
+    const day = byDate.get(call.startedAt.slice(0, 10));
+    if (day) day[call.predicted] += 1;
+    if (call.scenario !== 'none') scenarios.set(call.scenario, (scenarios.get(call.scenario) ?? 0) + 1);
+    languages.set(call.language, (languages.get(call.language) ?? 0) + 1);
+  }
+
+  return {
+    totalCalls: calls.length,
+    fraudDetected: calls.filter((call) => call.predicted === 'fraud').length,
+    pendingReview: calls.filter((call) => call.reviewStatus === 'pending').length,
+    reviewed: calls.filter((call) => call.reviewStatus !== 'pending').length,
+    avgDetectionDelaySec:
+      alerts.length === 0
+        ? 0
+        : Math.round((alerts.reduce((sum, call) => sum + (call.detectionDelaySec ?? 0), 0) / alerts.length) * 10) / 10,
+    timeline: days,
+    scenarios: [...scenarios].map(([scenario, count]) => ({ scenario, count })).sort((a, b) => b.count - a.count),
+    languages: [...languages].map(([language, count]) => ({ language, count })).sort((a, b) => b.count - a.count),
+  };
+}
+
+/** Placeholder numbers for the UI. They are not experimental results. */
+const EXPERIMENTS: ExperimentsReport = {
+  synthetic: true,
+  models: [
+    { id: 'text_only', f1: 0.87, rocAuc: 0.93, eer: 0.13, delaySec: 21 },
+    { id: 'audio_only', f1: 0.79, rocAuc: 0.86, eer: 0.21, delaySec: 17 },
+    { id: 'early_fusion', f1: 0.89, rocAuc: 0.94, eer: 0.115, delaySec: 19 },
+    { id: 'late_fusion', f1: 0.905, rocAuc: 0.952, eer: 0.1, delaySec: 18 },
+    { id: 'attention_fusion', f1: 0.931, rocAuc: 0.971, eer: 0.074, delaySec: 14 },
+  ],
+  streaming: [
+    { windowSec: 5, f1: 0.78, delaySec: 7 },
+    { windowSec: 10, f1: 0.86, delaySec: 11 },
+    { windowSec: 15, f1: 0.905, delaySec: 14 },
+    { windowSec: 20, f1: 0.925, delaySec: 19 },
+    { windowSec: 30, f1: 0.935, delaySec: 27 },
+  ],
+};
+
+export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
+  const authenticate = (request: Request): StoredUser | null => {
+    const header = request.headers.get('Authorization') ?? '';
+    const token = header.replace(/^Bearer\s+/i, '');
+    if (!token.startsWith(TOKEN_PREFIX)) return null;
+    return db.users.find((user) => user.id === token.slice(TOKEN_PREFIX.length)) ?? null;
+  };
+  const unauthorized = () => error(401, 'unauthorized', 'Sign in to continue.');
+
+  return [
+    http.post(api('/auth/login'), async ({ request }) => {
+      const { latencyMs } = readMockSettings();
+      if (latencyMs > 0) await delay(latencyMs);
+      const body = (await request.json()) as LoginRequest;
+      const user = db.users.find(
+        (candidate) => candidate.email === body.email.trim().toLowerCase() && candidate.password === body.password,
+      );
+      if (!user) return error(401, 'invalid_credentials', 'Wrong email or password.');
+      return json({ token: `${TOKEN_PREFIX}${user.id}`, user: toUser(user) } satisfies LoginResponse);
+    }),
+
+    http.get(api('/users/me'), ({ request }) => {
+      const user = authenticate(request);
+      return user ? json(toUser(user)) : unauthorized();
+    }),
+
+    http.patch(api('/users/me'), async ({ request }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const body = (await request.json()) as UserUpdate;
+      if (body.name !== undefined) user.name = body.name;
+      if (body.organization !== undefined) user.organization = body.organization;
+      return json(toUser(user));
+    }),
+
+    http.get(api('/calls'), async ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+
+      const params = new URL(request.url).searchParams;
+      const status = params.get('status') as ReviewStatus | null;
+      const language = params.get('language') as CallLanguage | null;
+      const q = (params.get('q') ?? '').trim().toLowerCase();
+      const page = Math.max(1, Number(params.get('page') ?? 1));
+      const pageSize = Math.min(100, Math.max(1, Number(params.get('pageSize') ?? 10)));
+
+      const filtered = db.calls.filter(
+        (call) =>
+          (!status || call.reviewStatus === status) &&
+          (!language || call.language === language) &&
+          (!q ||
+            call.id.toLowerCase().includes(q) ||
+            call.transcript.some((segment) => segment.text.toLowerCase().includes(q))),
+      );
+      return json({
+        items: filtered.slice((page - 1) * pageSize, page * pageSize).map(toSummary),
+        total: filtered.length,
+        page,
+        pageSize,
+      } satisfies CallPage);
+    }),
+
+    http.get(api('/calls/:callId'), async ({ request, params }) => {
+      if (!authenticate(request)) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const call = db.calls.find((candidate) => candidate.id === params.callId);
+      return call ? json(toDetail(call)) : error(404, 'not_found', 'Call not found.');
+    }),
+
+    http.post(api('/calls/:callId/review'), async ({ request, params }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const call = db.calls.find((candidate) => candidate.id === params.callId);
+      if (!call) return error(404, 'not_found', 'Call not found.');
+      const body = (await request.json()) as ReviewRequest;
+      call.reviewStatus = body.label === 'fraud' ? 'confirmed_fraud' : 'confirmed_legit';
+      call.reviewedBy = user.name;
+      return json(toDetail(call));
+    }),
+
+    http.get(api('/analytics/summary'), async ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      return json(buildSummary(db, Date.now()));
+    }),
+
+    http.get(api('/experiments'), async ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      return json(EXPERIMENTS);
+    }),
+
+    http.get(api('/notifications'), ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      return json(db.notifications);
+    }),
+
+    http.post(api('/notifications/read-all'), ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      for (const notification of db.notifications) notification.read = true;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ];
+}
