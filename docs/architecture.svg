@@ -8,60 +8,66 @@
 <rect x="84.0" y="92" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-opacity="0.55"/>
 <text x="183.0" y="120.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">store factory</text><text x="183.0" y="135.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">+ listeners</text>
 <rect x="292.0" y="92" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-opacity="0.55"/>
-<text x="391.0" y="120.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">router</text><text x="391.0" y="135.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(lazy routes, auth guard)</text>
+<text x="391.0" y="120.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">router</text><text x="391.0" y="135.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(lazy routes, auth + role guards)</text>
 <rect x="500.0" y="92" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-opacity="0.55"/>
 <text x="599.0" y="120.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">providers</text><text x="599.0" y="135.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(Redux, theme context)</text>
 <rect x="708.0" y="92" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-opacity="0.55"/>
 <text x="807.0" y="120.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">AppLayout</text><text x="807.0" y="135.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(navigation, header)</text>
-<line x1="495.0" y1="170" x2="495.0" y2="187" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="495.0" y1="170" x2="495.0" y2="187" stroke="#334155" stroke-width="1.6"/><polygon points="490.5,181.0 499.5,181.0 495.0,189.0" fill="#334155"/>
 <rect x="70" y="190" width="850" height="112" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
 <text x="84" y="212.0" font-size="15" font-weight="700" fill="#0891b2" text-anchor="start">pages</text>
-<text x="139.5" y="212.0" font-size="12" font-weight="400" fill="#475569" text-anchor="start">· one screen each</text>
-<rect x="84.0" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="148.33333333333331" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">login</text>
-<rect x="222.7" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="287.0" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">dashboard</text>
-<rect x="361.3" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="425.66666666666663" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">calls</text>
-<rect x="500.0" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="564.3333333333334" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">experiments</text>
-<rect x="638.7" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="703.0" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">notifications</text>
-<rect x="777.3" y="226" width="128.7" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
-<text x="841.6666666666666" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">settings</text>
-<line x1="495.0" y1="304" x2="495.0" y2="321" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="139.5" y="212.0" font-size="12" font-weight="400" fill="#475569" text-anchor="start">· one screen each (also: forbidden, not-found)</text>
+<rect x="84.0" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="138.4" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">login</text>
+<rect x="202.9" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="257.3" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">dashboard</text>
+<rect x="321.7" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="376.1" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">calls</text>
+<rect x="440.6" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="495.0" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">experiments</text>
+<rect x="559.4" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="613.9" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">notifications</text>
+<rect x="678.3" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="732.7" y="254.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">users</text><text x="732.7" y="269.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(admin only)</text>
+<rect x="797.1" y="226" width="108.9" height="64" rx="7" fill="#ffffff" stroke="#0891b2" stroke-opacity="0.55"/>
+<text x="851.6" y="262.0" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">settings</text>
+<line x1="495.0" y1="304" x2="495.0" y2="321" stroke="#334155" stroke-width="1.6"/><polygon points="490.5,315.0 499.5,315.0 495.0,323.0" fill="#334155"/>
 <rect x="70" y="324" width="850" height="112" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
 <text x="84" y="346.0" font-size="15" font-weight="700" fill="#16a34a" text-anchor="start">features</text>
 <text x="168.0" y="346.0" font-size="12" font-weight="400" fill="#475569" text-anchor="start">· user actions</text>
-<rect x="84.0" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="125.22222222222223" y="396.0" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">login</text>
-<rect x="176.4" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="217.66666666666669" y="396.0" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">logout</text>
-<rect x="268.9" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="310.11111111111114" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">edit-</text><text x="310.11111111111114" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">profile</text>
-<rect x="361.3" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="402.55555555555554" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">filter-</text><text x="402.55555555555554" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">calls</text>
-<rect x="453.8" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="495.0" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">review-</text><text x="495.0" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">call</text>
-<rect x="546.2" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="587.4444444444443" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">notification-</text><text x="587.4444444444443" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">inbox</text>
-<rect x="638.7" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="679.8888888888888" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">switch-</text><text x="679.8888888888888" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">theme</text>
-<rect x="731.1" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="772.3333333333333" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">switch-</text><text x="772.3333333333333" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">language</text>
-<rect x="823.6" y="360" width="82.4" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
-<text x="864.7777777777777" y="388.8" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">simulate-</text><text x="864.7777777777777" y="403.2" font-size="12" font-weight="500" fill="#0f172a" text-anchor="middle">api</text>
-<line x1="495.0" y1="438" x2="495.0" y2="455" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="84.0" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="120.6" y="395.7" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">login</text>
+<rect x="167.2" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="203.8" y="395.7" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">logout</text>
+<rect x="250.4" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="287.0" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">edit-</text><text x="287.0" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">profile</text>
+<rect x="333.6" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="370.2" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">filter-</text><text x="370.2" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">calls</text>
+<rect x="416.8" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="453.4" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">review-</text><text x="453.4" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">call</text>
+<rect x="500.0" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="536.6" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">change-</text><text x="536.6" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">user-role</text>
+<rect x="583.2" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="619.8" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">notification-</text><text x="619.8" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">inbox</text>
+<rect x="666.4" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="703.0" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">switch-</text><text x="703.0" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">theme</text>
+<rect x="749.6" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="786.2" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">switch-</text><text x="786.2" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">language</text>
+<rect x="832.8" y="360" width="73.2" height="64" rx="7" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.55"/>
+<text x="869.4" y="388.8" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">simulate-</text><text x="869.4" y="402.6" font-size="11.5" font-weight="500" fill="#0f172a" text-anchor="middle">api</text>
+<line x1="495.0" y1="438" x2="495.0" y2="455" stroke="#334155" stroke-width="1.6"/><polygon points="490.5,449.0 499.5,449.0 495.0,457.0" fill="#334155"/>
 <rect x="70" y="458" width="850" height="112" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
 <text x="84" y="480.0" font-size="15" font-weight="700" fill="#d97706" text-anchor="start">entities</text>
 <text x="168.0" y="480.0" font-size="12" font-weight="400" fill="#475569" text-anchor="start">· business objects</text>
-<rect x="84.0" y="494" width="267.3" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
-<text x="217.66666666666666" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">session</text><text x="217.66666666666666" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(token, user)</text>
-<rect x="361.3" y="494" width="267.3" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
-<text x="495.0" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">call</text><text x="495.0" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(queries, risk, transcript)</text>
-<rect x="638.7" y="494" width="267.3" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
-<text x="772.3333333333333" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">notification</text><text x="772.3333333333333" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(queries, in-app list)</text>
-<line x1="495.0" y1="572" x2="495.0" y2="589" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="84.0" y="494" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
+<text x="183.0" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">session</text><text x="183.0" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(token, current user)</text>
+<rect x="292.0" y="494" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
+<text x="391.0" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">user</text><text x="391.0" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(accounts, roles)</text>
+<rect x="500.0" y="494" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
+<text x="599.0" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">call</text><text x="599.0" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(queries, risk, transcript)</text>
+<rect x="708.0" y="494" width="198.0" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-opacity="0.55"/>
+<text x="807.0" y="522.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">notification</text><text x="807.0" y="537.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(queries, in-app list)</text>
+<line x1="495.0" y1="572" x2="495.0" y2="589" stroke="#334155" stroke-width="1.6"/><polygon points="490.5,583.0 499.5,583.0 495.0,591.0" fill="#334155"/>
 <rect x="70" y="592" width="850" height="112" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
 <text x="84" y="614.0" font-size="15" font-weight="700" fill="#475569" text-anchor="start">shared</text>
 <text x="149.0" y="614.0" font-size="12" font-weight="400" fill="#475569" text-anchor="start">· no business meaning</text>
@@ -75,9 +81,9 @@
 <text x="661.4000000000001" y="656.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">i18n</text><text x="661.4000000000001" y="671.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(en, ru)</text>
 <rect x="749.6" y="628" width="156.4" height="64" rx="7" fill="#ffffff" stroke="#475569" stroke-opacity="0.55"/>
 <text x="827.8000000000001" y="656.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">config</text><text x="827.8000000000001" y="671.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(env, routes)</text>
-<line x1="38" y1="62" x2="38" y2="698" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="38" y1="62" x2="38" y2="698" stroke="#334155" stroke-width="2"/><polygon points="33.5,692.0 42.5,692.0 38.0,700.0" fill="#334155"/>
 <text transform="translate(26,380.0) rotate(-90)" font-size="12.5" fill="#334155" text-anchor="middle">imports go only downward · slices of one layer never import each other</text>
-<line x1="162.2" y1="706" x2="162.2" y2="723" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="162.2" y1="706" x2="162.2" y2="723" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="157.7,717.0 166.7,717.0 162.2,725.0" fill="#334155"/>
 <text x="174.2" y="719.0" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">HTTP, contract: api/openapi.yaml</text>
 <rect x="70" y="726" width="280" height="56" rx="8" fill="#fff7ed" stroke="#ea580c"/>
 <text x="210" y="750.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">MSW mock API</text><text x="210" y="765.5" font-size="12.5" font-weight="500" fill="#0f172a" text-anchor="middle">(mocks/, synthetic corpus)</text>
