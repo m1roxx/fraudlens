@@ -195,7 +195,7 @@ entity. All seven imports were reported as errors.
 | Some features have one consumer | `edit-profile`, `simulate-api`, `switch-theme` are used only by Settings, which FSD 2.1 would keep in the page | Kept as features to make the modules of the assignment explicit; can be folded back |
 | `shared` can become a dumping ground | A change in `shared` affects everything | Only code without business meaning is accepted; domain UI stays in entities |
 | The listener file grows with every cross-slice reaction | One file knows many slices | Split by scenario when it grows; it is the only place of such knowledge by design |
-| Initial bundle is about 656 kB (210 kB gzipped) | Slower first load | Pages are already separate chunks of 0.5 to 24 kB; split vendor code and load charts on demand |
+| Initial bundle is about 658 kB (211 kB gzipped) | Slower first load | Pages are already separate chunks of 0.5 to 24 kB; split vendor code and load charts on demand |
 | One base API with shared tag names | Tags are a hidden coupling between slices | Tag names are declared and typed in one place |
 | Translations in one file per language | Merge conflicts in a team | Split into namespaces per slice |
 | The mock can drift from a real backend | Integration surprises | Both follow the same OpenAPI file; add contract tests when the backend exists |
