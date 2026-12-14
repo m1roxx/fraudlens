@@ -3,7 +3,7 @@
 **Assignment 1 · Advanced FrontEnd**
 **Project:** FraudLens, a research console for telephone-fraud detection
 **Author:** Ilyas Nugmanov, MSc student, Computer Science and Engineering, Astana IT University
-**Repository:** *add the GitHub link here*
+**Repository:** https://github.com/m1roxx/fraudlens
 
 ## 1. Introduction
 
