@@ -7,8 +7,10 @@ Method for Telephone Fraud Detection Based on Speech and Text Analysis"* and is 
 **Feature-Sliced Design** so that new screens (corpus annotation, live call analysis) are added without
 touching the existing ones.
 
-All data comes from a mock API with a synthetic corpus. The numbers on the Experiments page are
-placeholders, not experimental results.
+By default the frontend runs on a mock API in the browser. The repository also has the real backend in
+[`backend/`](backend/) (FastAPI, PostgreSQL, Redis, a worker). In both, the corpus is synthetic, the
+analyser of uploaded recordings is a stub, and the numbers on the Experiments page are placeholders, not
+experimental results.
 
 | What | Where |
 |---|---|
@@ -16,6 +18,7 @@ placeholders, not experimental results.
 | Technical report | [docs/REPORT.md](docs/REPORT.md) |
 | API contract | [api/openapi.yaml](api/openapi.yaml) |
 | Mock backend | [mocks/](mocks/) |
+| Backend: how to run it and its architecture | [backend/README.md](backend/README.md) |
 
 ## Stack
 
@@ -62,8 +65,19 @@ page and press **Sign in**.
 | `VITE_API_URL` | `/api/v1` | Base URL of the API |
 | `VITE_API_MOCK` | on | Set to `false` to turn the MSW mock off and talk to a real backend |
 
-To connect a real backend, implement [api/openapi.yaml](api/openapi.yaml) and start the app with
-`VITE_API_MOCK=false VITE_API_URL=https://your-host/api/v1 pnpm dev`. No application code changes.
+To use the backend of this repository instead of the mock:
+
+```bash
+docker compose up --build
+```
+
+```bash
+VITE_API_MOCK=false pnpm dev
+```
+
+The dev server proxies `/api` to `http://localhost:8000` (`VITE_API_PROXY` changes the target). Without the
+mock the login form is not pre-filled: sign in with one of the demo accounts above and the password
+`demo1234`. See [backend/README.md](backend/README.md).
 
 ## What to try
 

@@ -118,6 +118,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calls/{callId}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The recording of a call that came from an uploaded file. Calls of the synthetic corpus have none. */
+        get: operations["getCallAudio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAnalyses"];
+        put?: never;
+        /** @description Uploads a recording and queues its analysis. The answer is the job; poll `GET /analyses/{analysisId}` until its status is `done` (then `callId` points to the new call) or `failed`. */
+        post: operations["submitAnalysis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyses/{analysisId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The requester and administrators only; for anyone else the job does not exist. */
+        get: operations["getAnalysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/summary": {
         parameters: {
             query?: never;
@@ -274,6 +325,22 @@ export interface components {
         };
         ReviewRequest: {
             label: components["schemas"]["Verdict"];
+        };
+        /** @enum {string} */
+        AnalysisStatus: "queued" | "processing" | "done" | "failed";
+        AnalysisJob: {
+            id: string;
+            fileName: string;
+            status: components["schemas"]["AnalysisStatus"];
+            /** @description Which analyser handles the job. `stub` is a placeholder that returns a scripted synthetic result and does not listen to the recording. */
+            analyzer: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            /** @description The call created from the recording, once the status is `done`. */
+            callId: string | null;
+            error: string | null;
         };
         AnalyticsSummary: {
             totalCalls: number;
@@ -548,6 +615,110 @@ export interface operations {
                     "application/json": components["schemas"]["CallDetail"];
                 };
             };
+            404: components["responses"]["Error"];
+        };
+    };
+    getCallAudio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                callId: components["parameters"]["CallId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The audio file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/*": string;
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    listAnalyses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Analyses requested by the current user, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisJob"][];
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    submitAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description wav, mp3, ogg, opus, flac, m4a or webm.
+                     */
+                    file: string;
+                    language?: components["schemas"]["CallLanguage"];
+                };
+            };
+        };
+        responses: {
+            /** @description The analysis is queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisJob"];
+                };
+            };
+            401: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            415: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    getAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysisId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The analysis job */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisJob"];
+                };
+            };
+            401: components["responses"]["Error"];
             404: components["responses"]["Error"];
         };
     };

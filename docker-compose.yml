@@ -1,0 +1,68 @@
+# The FraudLens backend: PostgreSQL, Redis, the API and the analysis worker.
+#
+#   docker compose up --build
+#
+# The API listens on http://localhost:8000; start the frontend with
+# `VITE_API_MOCK=false pnpm dev`. The defaults below are for local use only:
+# set FRAUDLENS_SECRET_KEY and POSTGRES_PASSWORD before exposing it anywhere.
+
+x-backend: &backend
+  build: ./backend
+  environment:
+    FRAUDLENS_DATABASE_URL: postgresql+asyncpg://fraudlens:${POSTGRES_PASSWORD:-fraudlens}@db:5432/fraudlens
+    FRAUDLENS_REDIS_URL: redis://redis:6379/0
+    FRAUDLENS_SECRET_KEY: ${FRAUDLENS_SECRET_KEY:-local-development-key-change-me-0123456789}
+    FRAUDLENS_ANALYZER: ${FRAUDLENS_ANALYZER:-stub}
+  volumes:
+    - audio:/data/audio
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fraudlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fraudlens}
+      POSTGRES_DB: fraudlens
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudlens -d fraudlens"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Applies the migrations and, on an empty database, adds the demo accounts and the synthetic corpus.
+  migrate:
+    <<: *backend
+    command: sh -c "alembic upgrade head && python -m fraudlens.bootstrap.seed"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *backend
+    command: arq fraudlens.bootstrap.worker.WorkerSettings
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  audio:

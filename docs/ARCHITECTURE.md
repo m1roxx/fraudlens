@@ -48,6 +48,7 @@ functional modules map to slices like this:
 ```
 api/openapi.yaml            the contract between frontend and backend
 mocks/                      mock backend (MSW): synthetic database and request handlers
+backend/                    the real backend (FastAPI): see backend/README.md for its architecture
 src/
   app/
     main.tsx                entry point: starts the mock, creates the store, renders
@@ -136,5 +137,5 @@ Slices of one layer cannot import each other, so they communicate in two decoupl
 | Corpus annotation (labels, key-phrase timestamps) | `pages/annotation`, `features/annotate-call`, reuse `entities/call` | none |
 | Analysis of an uploaded or recorded call | `pages/analysis`, `features/upload-call` | none |
 | Live risk score during a call (WebSocket) | streaming update of the RTK Query cache in `entities/call` | none |
-| Real backend | implement `api/openapi.yaml`, set `VITE_API_MOCK=false` | none |
+| Real backend | `docker compose up --build`, then `VITE_API_MOCK=false pnpm dev` | none |
 | Kazakh interface | `shared/i18n/locales/kk.json` and one entry in `LANGUAGES` | none |

@@ -12,6 +12,10 @@ export default defineConfig({
       '@mocks': fileURLToPath(new URL('./mocks', import.meta.url)),
     },
   },
+  server: {
+    // With VITE_API_MOCK=false the requests go to the backend from `backend/` (see its README).
+    proxy: { '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8000' },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

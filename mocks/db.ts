@@ -1,4 +1,5 @@
 import type {
+  AnalysisJob,
   CallDetail,
   CallLanguage,
   Notification,
@@ -22,9 +23,14 @@ export interface StoredCall extends CallDetail {
   groundTruth: Verdict;
 }
 
+export interface StoredAnalysis extends AnalysisJob {
+  requestedBy: string;
+}
+
 export interface MockDb {
   users: StoredUser[];
   calls: StoredCall[];
+  analyses: StoredAnalysis[];
   notifications: Notification[];
 }
 
@@ -196,7 +202,12 @@ function createCalls(count: number, now: number): StoredCall[] {
       durationSec: lastOffset + Math.floor(between(6, 40)),
       language: template.language,
       scenario: template.scenario,
-      scores: { text: round2(text), audio: round2(audio), spoof: round2(spoof), fused: round2(fused) },
+      scores: {
+        text: round2(text),
+        audio: round2(audio),
+        spoof: round2(spoof),
+        fused: round2(fused),
+      },
       predicted,
       detectionDelaySec: predicted === 'fraud' ? round2(between(6, Math.max(8, lastOffset))) : null,
       reviewStatus: reviewed ? (isFraud ? 'confirmed_fraud' : 'confirmed_legit') : 'pending',
@@ -245,6 +256,7 @@ export function createDb(now: number = Date.now()): MockDb {
       },
     ],
     calls: createCalls(120, now),
+    analyses: [],
     notifications: [
       {
         id: 'n-2',

@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
 
 import type {
+  AnalysisJob,
   AnalyticsSummary,
   CallDetail,
   CallLanguage,
@@ -19,7 +20,7 @@ import type {
 } from '@/shared/api';
 import { readMockSettings } from '@/shared/config';
 
-import { createDb, TIMELINE_DAYS, type MockDb, type StoredCall, type StoredUser } from './db';
+import { createDb, TIMELINE_DAYS, type MockDb, type StoredAnalysis, type StoredCall, type StoredUser } from './db';
 
 /** Matches the API on any origin, so the same handlers serve the browser and the tests. */
 const api = (path: string) => `*/api/v1${path}`;
@@ -46,8 +47,11 @@ async function simulateNetwork() {
 
 const toUser = ({ password: _password, ...user }: StoredUser): User => user;
 
-const toSummary = ({ transcript: _t, reviewedBy: _r, groundTruth: _g, ...summary }: StoredCall): CallSummary =>
-  summary;
+const toSummary = ({ transcript: _t, reviewedBy: _r, groundTruth: _g, ...summary }: StoredCall): CallSummary => summary;
+
+const toJob = ({ requestedBy: _r, ...job }: StoredAnalysis): AnalysisJob => job;
+
+const AUDIO_FILE = /\.(wav|mp3|ogg|opus|flac|m4a|webm)$/i;
 
 const toDetail = ({ groundTruth: _g, ...detail }: StoredCall): CallDetail => detail;
 
@@ -93,7 +97,13 @@ const EXPERIMENTS: ExperimentsReport = {
     { id: 'audio_only', f1: 0.79, rocAuc: 0.86, eer: 0.21, delaySec: 17 },
     { id: 'early_fusion', f1: 0.89, rocAuc: 0.94, eer: 0.115, delaySec: 19 },
     { id: 'late_fusion', f1: 0.905, rocAuc: 0.952, eer: 0.1, delaySec: 18 },
-    { id: 'attention_fusion', f1: 0.931, rocAuc: 0.971, eer: 0.074, delaySec: 14 },
+    {
+      id: 'attention_fusion',
+      f1: 0.931,
+      rocAuc: 0.971,
+      eer: 0.074,
+      delaySec: 14,
+    },
   ],
   streaming: [
     { windowSec: 5, f1: 0.78, delaySec: 7 },
@@ -123,7 +133,10 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
         (candidate) => candidate.email === body.email.trim().toLowerCase() && candidate.password === body.password,
       );
       if (!user) return error(401, 'invalid_credentials', 'Wrong email or password.');
-      return json({ token: `${TOKEN_PREFIX}${user.id}`, user: toUser(user) } satisfies LoginResponse);
+      return json({
+        token: `${TOKEN_PREFIX}${user.id}`,
+        user: toUser(user),
+      } satisfies LoginResponse);
     }),
 
     http.get(api('/users/me'), ({ request }) => {
@@ -211,6 +224,53 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       call.reviewStatus = body.label === 'fraud' ? 'confirmed_fraud' : 'confirmed_legit';
       call.reviewedBy = user.name;
       return json(toDetail(call));
+    }),
+
+    // The synthetic corpus has no recordings, and the mock does not keep uploaded files.
+    http.get(api('/calls/:callId/audio'), ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      return error(404, 'no_recording', 'This call has no recording.');
+    }),
+
+    // The mock analyses nothing: the job is done at once and points to a call that already exists.
+    http.post(api('/analyses'), async ({ request }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const file = (await request.formData()).get('file');
+      if (!(file instanceof File)) return error(422, 'validation_error', 'file: Field required');
+      if (!AUDIO_FILE.test(file.name)) return error(415, 'unsupported_media', 'Unsupported audio format.');
+      const now = new Date().toISOString();
+      const job: StoredAnalysis = {
+        id: `a-${db.analyses.length + 1}`,
+        fileName: file.name,
+        status: 'done',
+        analyzer: 'stub',
+        createdAt: now,
+        finishedAt: now,
+        callId: db.calls[db.analyses.length % db.calls.length]?.id ?? null,
+        error: null,
+        requestedBy: user.id,
+      };
+      db.analyses.unshift(job);
+      return json(toJob(job), 202);
+    }),
+
+    http.get(api('/analyses'), ({ request }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      return json(db.analyses.filter((job) => job.requestedBy === user.id).map(toJob));
+    }),
+
+    http.get(api('/analyses/:analysisId'), ({ request, params }) => {
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      const job = db.analyses.find(
+        (candidate) =>
+          candidate.id === params.analysisId && (candidate.requestedBy === user.id || user.role === 'admin'),
+      );
+      return job ? json(toJob(job)) : error(404, 'not_found', 'Analysis not found.');
     }),
 
     http.get(api('/analytics/summary'), async ({ request }) => {

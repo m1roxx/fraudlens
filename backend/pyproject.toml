@@ -6,6 +6,7 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
     "argon2-cffi>=25.1.0",
+    "arq>=0.28.0",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.1",
     "pydantic-settings>=2.16.4",
@@ -23,9 +24,101 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "import-linter>=2.17",
     "jsonschema>=4.26.0",
+    "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pyyaml>=6.0.5",
     "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261206",
 ]
+
+[tool.uv.build-backend]
+module-name = "fraudlens"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+# Ports are Protocols and are passed as keys: `uow.repo(CallRepository)`.
+disable_error_code = ["type-abstract"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Cyrillic text in the synthetic corpus
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"migrations/**" = ["E501"]
+"src/fraudlens/modules/analyses/infrastructure/synthetic.py" = ["E501"]
+
+# --- Architecture rules, checked by `lint-imports` -------------------------
+[tool.importlinter]
+root_package = "fraudlens"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "bootstrap -> modules -> shared, never upwards"
+type = "layers"
+layers = ["fraudlens.bootstrap", "fraudlens.modules", "fraudlens.shared"]
+
+[[tool.importlinter.contracts]]
+name = "Inside a module: api and infrastructure -> application -> domain"
+type = "layers"
+layers = ["api | infrastructure", "application", "domain"]
+containers = [
+    "fraudlens.shared",
+    "fraudlens.modules.identity",
+    "fraudlens.modules.calls",
+    "fraudlens.modules.analyses",
+    "fraudlens.modules.notifications",
+    "fraudlens.modules.analytics",
+    "fraudlens.modules.experiments",
+]
+
+[[tool.importlinter.contracts]]
+name = "Modules know each other only through published events"
+type = "independence"
+modules = [
+    "fraudlens.modules.identity",
+    "fraudlens.modules.calls",
+    "fraudlens.modules.analyses",
+    "fraudlens.modules.notifications",
+    "fraudlens.modules.analytics",
+    "fraudlens.modules.experiments",
+]
+ignore_imports = ["fraudlens.modules.** -> fraudlens.modules.*.events"]
+
+[[tool.importlinter.contracts]]
+name = "Events are plain data"
+type = "forbidden"
+source_modules = ["fraudlens.modules.*.events"]
+forbidden_modules = [
+    "fraudlens.modules.*.domain",
+    "fraudlens.modules.*.application",
+    "fraudlens.modules.*.infrastructure",
+    "fraudlens.modules.*.api",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application do not depend on frameworks"
+type = "forbidden"
+source_modules = [
+    "fraudlens.shared.domain",
+    "fraudlens.shared.application",
+    "fraudlens.modules.*.domain",
+    "fraudlens.modules.*.application",
+    "fraudlens.modules.*.events",
+]
+forbidden_modules = ["sqlalchemy", "fastapi", "starlette", "pydantic", "arq", "redis", "jwt", "argon2", "alembic"]
+allow_indirect_imports = true

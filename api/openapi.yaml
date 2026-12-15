@@ -1,12 +1,16 @@
 openapi: 3.1.0
 info:
   title: FraudLens API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Contract between the FraudLens frontend and the call-analysis service.
-    The frontend generates its types from this file (`pnpm gen:api`) and the
-    MSW mock in `mocks/` implements it, so a real backend only has to follow
-    the same contract.
+    The frontend generates its types from this file (`pnpm gen:api`), the
+    MSW mock in `mocks/` implements it, and the tests of the backend in
+    `backend/` check its routes and responses against it.
+
+    Every error has the `ErrorBody` shape. Besides the statuses listed per
+    operation, any authenticated operation can answer 401, and a request that
+    does not match its schema is answered with 422.
 servers:
   - url: /api/v1
 security:
@@ -15,6 +19,7 @@ tags:
   - name: auth
   - name: users
   - name: calls
+  - name: analyses
   - name: analytics
   - name: experiments
   - name: notifications
@@ -164,6 +169,83 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CallDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /calls/{callId}/audio:
+    get:
+      tags: [calls]
+      operationId: getCallAudio
+      description: The recording of a call that came from an uploaded file. Calls of the synthetic corpus have none.
+      parameters:
+        - $ref: '#/components/parameters/CallId'
+      responses:
+        '200':
+          description: The audio file
+          content:
+            audio/*:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /analyses:
+    post:
+      tags: [analyses]
+      operationId: submitAnalysis
+      description: >
+        Uploads a recording and queues its analysis. The answer is the job;
+        poll `GET /analyses/{analysisId}` until its status is `done` (then
+        `callId` points to the new call) or `failed`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: wav, mp3, ogg, opus, flac, m4a or webm.
+                language:
+                  $ref: '#/components/schemas/CallLanguage'
+      responses:
+        '202':
+          description: The analysis is queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisJob' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [analyses]
+      operationId: listAnalyses
+      responses:
+        '200':
+          description: Analyses requested by the current user, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AnalysisJob' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /analyses/{analysisId}:
+    get:
+      tags: [analyses]
+      operationId: getAnalysis
+      description: The requester and administrators only; for anyone else the job does not exist.
+      parameters:
+        - { name: analysisId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The analysis job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisJob' }
+        '401': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
   /analytics/summary:
@@ -358,6 +440,29 @@ components:
       required: [label]
       properties:
         label: { $ref: '#/components/schemas/Verdict' }
+
+    AnalysisStatus:
+      type: string
+      enum: [queued, processing, done, failed]
+
+    AnalysisJob:
+      type: object
+      required: [id, fileName, status, analyzer, createdAt, finishedAt, callId, error]
+      properties:
+        id: { type: string }
+        fileName: { type: string }
+        status: { $ref: '#/components/schemas/AnalysisStatus' }
+        analyzer:
+          type: string
+          description: >
+            Which analyser handles the job. `stub` is a placeholder that returns
+            a scripted synthetic result and does not listen to the recording.
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        callId:
+          type: [string, 'null']
+          description: The call created from the recording, once the status is `done`.
+        error: { type: [string, 'null'] }
 
     AnalyticsSummary:
       type: object

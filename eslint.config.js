@@ -16,7 +16,7 @@ const slice = (layer) => ({ type: layer, pattern: `src/${layer}/*`, capture: ['s
 const allow = (from, to) => ({ from: { element: { type: from } }, allow: { to: { element: { types: to } } } });
 
 export default tseslint.config(
-  { ignores: ['dist', 'public', 'src/shared/api/schema.d.ts'] },
+  { ignores: ['dist', 'public', 'backend', 'src/shared/api/schema.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

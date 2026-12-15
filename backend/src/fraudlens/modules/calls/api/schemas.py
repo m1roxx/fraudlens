@@ -1,0 +1,56 @@
+from datetime import datetime
+from typing import Self
+
+from fraudlens.modules.calls.domain.call import Call, CallLanguage, ReviewStatus, Scenario, Speaker, Verdict
+from fraudlens.shared.api.schemas import ApiModel
+
+
+class ScoresOut(ApiModel):
+    text: float
+    audio: float
+    spoof: float
+    fused: float
+
+
+class CallSummaryOut(ApiModel):
+    id: str
+    started_at: datetime
+    duration_sec: int
+    language: CallLanguage
+    scenario: Scenario
+    scores: ScoresOut
+    predicted: Verdict
+    detection_delay_sec: float | None
+    review_status: ReviewStatus
+
+
+class TranscriptSegmentOut(ApiModel):
+    offset_sec: float
+    speaker: Speaker
+    text: str
+    flagged: bool
+
+
+class CallDetailOut(CallSummaryOut):
+    transcript: list[TranscriptSegmentOut]
+    reviewed_by: str | None
+
+    @classmethod
+    def from_call(cls, call: Call) -> Self:
+        summary = CallSummaryOut.model_validate(call).model_dump()
+        return cls(
+            **summary,
+            transcript=[TranscriptSegmentOut.model_validate(segment) for segment in call.transcript],
+            reviewed_by=call.reviewed_by.name if call.reviewed_by else None,
+        )
+
+
+class CallPageOut(ApiModel):
+    items: list[CallSummaryOut]
+    total: int
+    page: int
+    page_size: int
+
+
+class ReviewIn(ApiModel):
+    label: Verdict
