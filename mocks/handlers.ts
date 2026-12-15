@@ -49,7 +49,10 @@ const toUser = ({ password: _password, ...user }: StoredUser): User => user;
 
 const toSummary = ({ transcript: _t, reviewedBy: _r, groundTruth: _g, ...summary }: StoredCall): CallSummary => summary;
 
-const toJob = ({ requestedBy: _r, ...job }: StoredAnalysis): AnalysisJob => job;
+const toJob = ({ requestedBy: _r, readyAt: _t, ...job }: StoredAnalysis): AnalysisJob => job;
+
+/** How long the mock "analyses" a recording. */
+export const MOCK_ANALYSIS_MS = 2500;
 
 const AUDIO_FILE = /\.(wav|mp3|ogg|opus|flac|m4a|webm)$/i;
 
@@ -120,6 +123,27 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     const token = header.replace(/^Bearer\s+/i, '');
     if (!token.startsWith(TOKEN_PREFIX)) return null;
     return db.users.find((user) => user.id === token.slice(TOKEN_PREFIX.length)) ?? null;
+  };
+  /** Moves a job along with time: queued -> processing -> done, with the notification the backend sends. */
+  const settle = (job: StoredAnalysis): StoredAnalysis => {
+    if (job.status === 'done' || job.status === 'failed') return job;
+    if (Date.now() < job.readyAt) {
+      job.status = 'processing';
+      return job;
+    }
+    const call = db.calls[(db.analyses.length - 1) % db.calls.length];
+    job.status = 'done';
+    job.finishedAt = new Date().toISOString();
+    job.callId = call?.id ?? null;
+    db.notifications.unshift({
+      id: `n-a-${job.id}`,
+      kind: call?.predicted === 'fraud' ? 'warning' : 'success',
+      title: 'Analysis finished',
+      body: `Call ${job.callId}: ${call?.predicted === 'fraud' ? 'fraud suspected' : 'no fraud detected'}.`,
+      createdAt: job.finishedAt,
+      read: false,
+    });
+    return job;
   };
   const unauthorized = () => error(401, 'unauthorized', 'Sign in to continue.');
   const forbidden = () => error(403, 'forbidden', 'Only an administrator can do this.');
@@ -232,26 +256,27 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       return error(404, 'no_recording', 'This call has no recording.');
     }),
 
-    // The mock analyses nothing: the job is done at once and points to a call that already exists.
+    // The mock analyses nothing: after a short wait the job points to a call that already exists.
     http.post(api('/analyses'), async ({ request }) => {
       const user = authenticate(request);
       if (!user) return unauthorized();
       const failure = await simulateNetwork();
       if (failure) return failure;
       const file = (await request.formData()).get('file');
-      if (!(file instanceof File)) return error(422, 'validation_error', 'file: Field required');
+      // Not `instanceof File`: in the tests the file comes from Node's fetch, whose File is another class.
+      if (file === null || typeof file === 'string') return error(422, 'validation_error', 'file: Field required');
       if (!AUDIO_FILE.test(file.name)) return error(415, 'unsupported_media', 'Unsupported audio format.');
-      const now = new Date().toISOString();
       const job: StoredAnalysis = {
         id: `a-${db.analyses.length + 1}`,
         fileName: file.name,
-        status: 'done',
+        status: 'queued',
         analyzer: 'stub',
-        createdAt: now,
-        finishedAt: now,
-        callId: db.calls[db.analyses.length % db.calls.length]?.id ?? null,
+        createdAt: new Date().toISOString(),
+        finishedAt: null,
+        callId: null,
         error: null,
         requestedBy: user.id,
+        readyAt: Date.now() + MOCK_ANALYSIS_MS,
       };
       db.analyses.unshift(job);
       return json(toJob(job), 202);
@@ -260,7 +285,12 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     http.get(api('/analyses'), ({ request }) => {
       const user = authenticate(request);
       if (!user) return unauthorized();
-      return json(db.analyses.filter((job) => job.requestedBy === user.id).map(toJob));
+      return json(
+        db.analyses
+          .filter((job) => job.requestedBy === user.id)
+          .map(settle)
+          .map(toJob),
+      );
     }),
 
     http.get(api('/analyses/:analysisId'), ({ request, params }) => {
@@ -270,7 +300,7 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
         (candidate) =>
           candidate.id === params.analysisId && (candidate.requestedBy === user.id || user.role === 'admin'),
       );
-      return job ? json(toJob(job)) : error(404, 'not_found', 'Analysis not found.');
+      return job ? json(toJob(settle(job))) : error(404, 'not_found', 'Analysis not found.');
     }),
 
     http.get(api('/analytics/summary'), async ({ request }) => {

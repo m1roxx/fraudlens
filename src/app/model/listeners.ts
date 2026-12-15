@@ -3,8 +3,10 @@ import { toast } from 'sonner';
 
 import { changeUserRoleApi } from '@/features/change-user-role';
 import { reviewCallApi } from '@/features/review-call';
+import { uploadRecordingApi } from '@/features/upload-recording';
+import { analysisApi, isFinished } from '@/entities/analysis';
 import { notificationAdded } from '@/entities/notification';
-import { baseApi, sessionExpired } from '@/shared/api';
+import { baseApi, sessionExpired, type AnalysisJob } from '@/shared/api';
 import { i18n } from '@/shared/i18n';
 
 /**
@@ -32,6 +34,41 @@ export function createAppListeners() {
       const body = i18n.t('review.failedBody', { id: action.meta.arg.originalArgs.id });
       api.dispatch(notificationAdded({ kind: 'error', title: i18n.t('review.failedTitle'), body }));
       toast.error(body);
+    },
+  });
+
+  // upload-recording -> call, dashboard, notification: a finished analysis adds a
+  // call to the corpus, so everything that shows the corpus is refetched. The
+  // jobs seen unfinished are remembered, and the reaction happens once, when
+  // the polled list first shows them finished.
+  const running = new Set<string>();
+  const follow = (job: AnalysisJob, dispatch: (action: ReturnType<typeof baseApi.util.invalidateTags>) => unknown) => {
+    if (!isFinished(job)) {
+      running.add(job.id);
+      return;
+    }
+    if (!running.delete(job.id)) return;
+    dispatch(baseApi.util.invalidateTags([{ type: 'Call', id: 'LIST' }, 'Analytics', 'Notification']));
+    if (job.status === 'done') {
+      toast.success(i18n.t('analyses.doneBody', { file: job.fileName, id: job.callId }));
+    } else {
+      toast.error(job.error ?? i18n.t('analyses.failedBody', { file: job.fileName }));
+    }
+  };
+
+  listeners.startListening({
+    matcher: uploadRecordingApi.endpoints.submitAnalysis.matchFulfilled,
+    effect: (action, api) => {
+      // A job is counted as running from the upload, even if the server finished it at once.
+      running.add(action.payload.id);
+      follow(action.payload, api.dispatch);
+    },
+  });
+
+  listeners.startListening({
+    matcher: analysisApi.endpoints.getAnalyses.matchFulfilled,
+    effect: (action, api) => {
+      for (const job of action.payload) follow(job, api.dispatch);
     },
   });
 

@@ -88,6 +88,10 @@ mock the login form is not pre-filled: sign in with one of the demo accounts abo
 - **Loading, error and rollback.** In *Settings → Mock API* raise the response delay and the share of
   failed requests. Lists show loading and error states with a retry button; a failed review is rolled
   back in the list and reported.
+- **Audio analysis.** On the *Analysis* page upload a recording (wav, mp3, ogg, opus, flac, m4a, webm). The
+  job is polled while it runs; when it is done the page links to the new call, and the calls list, the
+  dashboard and the inbox refresh. The analyser is a placeholder in both the mock and the backend, and the
+  page says so.
 - **Language and theme** in Settings.
 
 ## Adding a feature

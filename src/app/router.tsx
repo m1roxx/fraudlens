@@ -13,6 +13,7 @@ import { AppLayout } from './layouts/AppLayout';
 const LoginPage = lazy(() => import('@/pages/login'));
 const DashboardPage = lazy(() => import('@/pages/dashboard'));
 const CallsPage = lazy(() => import('@/pages/calls'));
+const AnalysesPage = lazy(() => import('@/pages/analyses'));
 const ExperimentsPage = lazy(() => import('@/pages/experiments'));
 const NotificationsPage = lazy(() => import('@/pages/notifications'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
@@ -52,6 +53,7 @@ export function AppRouter() {
           <Route path={routes.dashboard} element={<DashboardPage />} />
           <Route path={routes.calls} element={<CallsPage />} />
           <Route path={`${routes.calls}/:callId`} element={<CallsPage />} />
+          <Route path={routes.analyses} element={<AnalysesPage />} />
           <Route path={routes.experiments} element={<ExperimentsPage />} />
           <Route path={routes.notifications} element={<NotificationsPage />} />
           <Route

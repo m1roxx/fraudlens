@@ -25,6 +25,8 @@ export interface StoredCall extends CallDetail {
 
 export interface StoredAnalysis extends AnalysisJob {
   requestedBy: string;
+  /** When the mock considers the job finished. */
+  readyAt: number;
 }
 
 export interface MockDb {

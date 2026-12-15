@@ -6,6 +6,7 @@ import {
   SignOutIcon,
   SquaresFourIcon,
   UsersThreeIcon,
+  WaveformIcon,
 } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,7 @@ import { LoadingState } from '@/shared/ui/query-state';
 const NAV = [
   { to: routes.dashboard, key: 'dashboard', Icon: SquaresFourIcon },
   { to: routes.calls, key: 'calls', Icon: PhoneCallIcon },
+  { to: routes.analyses, key: 'analyses', Icon: WaveformIcon },
   { to: routes.experiments, key: 'experiments', Icon: FlaskIcon },
   { to: routes.notifications, key: 'notifications', Icon: BellIcon },
   { to: routes.users, key: 'users', Icon: UsersThreeIcon, only: 'admin' },

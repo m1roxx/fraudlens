@@ -17,7 +17,8 @@
     "signOut": "Sign out",
     "main": "Main navigation",
     "account": "Account menu",
-    "users": "Users"
+    "users": "Users",
+    "analyses": "Analysis"
   },
   "auth": {
     "title": "Sign in",
@@ -222,5 +223,43 @@
     "title": "No access",
     "body": "This page is for administrators only.",
     "back": "To the dashboard"
+  },
+  "analysis": {
+    "status": {
+      "queued": "Queued",
+      "processing": "Analysing",
+      "done": "Done",
+      "failed": "Failed"
+    }
+  },
+  "analyses": {
+    "title": "Audio analysis",
+    "description": "Upload a call recording to get the fraud scores of every modality and a transcript.",
+    "uploadTitle": "New recording",
+    "uploadDescription": "The analysis runs in the background; you can leave the page.",
+    "listTitle": "Your analyses",
+    "empty": "No analyses yet",
+    "emptyHint": "Upload a recording and its result will appear here.",
+    "openCall": "Open call {{id}}",
+    "stubTitle": "Placeholder analyser",
+    "stubBody": "The models are not connected yet. The scores and the transcript are a scripted synthetic result and do not describe the uploaded recording.",
+    "doneTitle": "Analysis finished",
+    "doneBody": "{{file}} is analysed: call {{id}}.",
+    "failedTitle": "Analysis failed",
+    "failedBody": "{{file}} could not be analysed."
+  },
+  "upload": {
+    "drop": "Choose a recording or drop it here",
+    "formats": "{{formats}} · up to {{max}} MB",
+    "remove": "Remove the file",
+    "language": "Language of the call",
+    "languageAuto": "Detect automatically",
+    "submit": "Analyse",
+    "sending": "Uploading…",
+    "problem": {
+      "format": "This is not a supported audio file.",
+      "size": "The file is larger than {{max}} MB.",
+      "empty": "The file is empty."
+    }
   }
 }
