@@ -314,6 +314,8 @@ export interface components {
             flagged: boolean;
         };
         CallDetail: components["schemas"]["CallSummary"] & {
+            /** @description Whether `GET /calls/{callId}/audio` has a recording to play. */
+            hasRecording: boolean;
             transcript: components["schemas"]["TranscriptSegment"][];
             reviewedBy: string | null;
         };

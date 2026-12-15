@@ -92,6 +92,9 @@ mock the login form is not pre-filled: sign in with one of the demo accounts abo
   job is polled while it runs; when it is done the page links to the new call, and the calls list, the
   dashboard and the inbox refresh. The analyser is a placeholder in both the mock and the backend, and the
   page says so.
+- **Recording and transcript.** A call that came from an upload has a player above its transcript. Click the
+  time of a phrase to listen from it; the phrase being played is outlined. Calls of the synthetic corpus
+  have no recording.
 - **Language and theme** in Settings.
 
 ## Adding a feature

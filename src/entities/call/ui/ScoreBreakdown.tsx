@@ -26,7 +26,10 @@ export function ScoreBreakdown({ scores }: { scores: ModalityScores }) {
               {t(`call.modality.${key}`)}
             </dt>
             <dd className="h-2 overflow-hidden rounded-full bg-muted">
-              <div className={cn('h-full rounded-full', FILL[getRiskLevel(value)])} style={{ width: `${value * 100}%` }} />
+              <div
+                className={cn('h-full rounded-full', FILL[getRiskLevel(value)])}
+                style={{ width: `${value * 100}%` }}
+              />
             </dd>
             <dd className="text-right tabular-nums">{value.toFixed(2)}</dd>
           </div>

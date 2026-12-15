@@ -21,12 +21,15 @@ export interface StoredUser extends User {
 
 export interface StoredCall extends CallDetail {
   groundTruth: Verdict;
+  /** The uploaded file, for the calls the mock attached one to. */
+  recording?: Blob;
 }
 
 export interface StoredAnalysis extends AnalysisJob {
   requestedBy: string;
   /** When the mock considers the job finished. */
   readyAt: number;
+  file: Blob;
 }
 
 export interface MockDb {
@@ -214,6 +217,7 @@ function createCalls(count: number, now: number): StoredCall[] {
       detectionDelaySec: predicted === 'fraud' ? round2(between(6, Math.max(8, lastOffset))) : null,
       reviewStatus: reviewed ? (isFraud ? 'confirmed_fraud' : 'confirmed_legit') : 'pending',
       reviewedBy: reviewed ? 'Demo Researcher' : null,
+      hasRecording: false,
       transcript,
       groundTruth,
     });

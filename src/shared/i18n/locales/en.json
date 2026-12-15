@@ -79,7 +79,10 @@
     "verdict": {
       "fraud": "Fraud",
       "legit": "Legitimate"
-    }
+    },
+    "recording": "Recording of the call",
+    "recordingError": "Could not load the recording.",
+    "playFrom": "Play from {{time}}"
   },
   "calls": {
     "title": "Calls",

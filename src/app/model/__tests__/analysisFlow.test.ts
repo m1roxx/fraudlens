@@ -2,6 +2,7 @@ import { File as NodeFile } from 'node:buffer';
 
 import { uploadRecordingApi } from '@/features/upload-recording';
 import { analysisApi } from '@/entities/analysis';
+import { callApi } from '@/entities/call';
 import { notificationApi } from '@/entities/notification';
 import { sessionApi } from '@/entities/session';
 import { tokenStorage } from '@/shared/api';
@@ -50,6 +51,15 @@ describe('analysing an uploaded recording', () => {
     for (const job of db.analyses) job.readyAt = 0;
     const polled = await jobs.refetch();
     expect(polled.data?.[0]).toMatchObject({ status: 'done', callId: expect.stringMatching(/^C-\d+$/) });
+
+    // The uploaded file is now the recording of that call.
+    const callId = polled.data?.[0]?.callId ?? '';
+    const call = await store.dispatch(callApi.endpoints.getCall.initiate(callId));
+    expect(call.data?.hasRecording).toBe(true);
+    const audio = await fetch(`http://localhost/api/v1/calls/${callId}/audio`, {
+      headers: { Authorization: `Bearer ${tokenStorage.get()}` },
+    });
+    expect(await audio.text()).toBe('RIFF');
 
     // upload-recording knows nothing about notifications: the app layer refetches the inbox.
     await vi.waitFor(() => expect(inbox()).toHaveLength(before + 1));

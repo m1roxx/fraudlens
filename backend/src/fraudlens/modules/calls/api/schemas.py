@@ -34,6 +34,7 @@ class TranscriptSegmentOut(ApiModel):
 class CallDetailOut(CallSummaryOut):
     transcript: list[TranscriptSegmentOut]
     reviewed_by: str | None
+    has_recording: bool
 
     @classmethod
     def from_call(cls, call: Call) -> Self:
@@ -42,6 +43,7 @@ class CallDetailOut(CallSummaryOut):
             **summary,
             transcript=[TranscriptSegmentOut.model_validate(segment) for segment in call.transcript],
             reviewed_by=call.reviewed_by.name if call.reviewed_by else None,
+            has_recording=call.audio_key is not None,
         )
 
 

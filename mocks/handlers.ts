@@ -47,16 +47,23 @@ async function simulateNetwork() {
 
 const toUser = ({ password: _password, ...user }: StoredUser): User => user;
 
-const toSummary = ({ transcript: _t, reviewedBy: _r, groundTruth: _g, ...summary }: StoredCall): CallSummary => summary;
+const toSummary = ({
+  transcript: _t,
+  reviewedBy: _r,
+  hasRecording: _h,
+  groundTruth: _g,
+  recording: _a,
+  ...summary
+}: StoredCall): CallSummary => summary;
 
-const toJob = ({ requestedBy: _r, readyAt: _t, ...job }: StoredAnalysis): AnalysisJob => job;
+const toJob = ({ requestedBy: _r, readyAt: _t, file: _f, ...job }: StoredAnalysis): AnalysisJob => job;
 
 /** How long the mock "analyses" a recording. */
 export const MOCK_ANALYSIS_MS = 2500;
 
 const AUDIO_FILE = /\.(wav|mp3|ogg|opus|flac|m4a|webm)$/i;
 
-const toDetail = ({ groundTruth: _g, ...detail }: StoredCall): CallDetail => detail;
+const toDetail = ({ groundTruth: _g, recording: _a, ...detail }: StoredCall): CallDetail => detail;
 
 function buildSummary(db: MockDb, now: number): AnalyticsSummary {
   const { calls } = db;
@@ -135,6 +142,11 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     job.status = 'done';
     job.finishedAt = new Date().toISOString();
     job.callId = call?.id ?? null;
+    if (call) {
+      // The uploaded file becomes the recording of that call, so the player has something to play.
+      call.recording = job.file;
+      call.hasRecording = true;
+    }
     db.notifications.unshift({
       id: `n-a-${job.id}`,
       kind: call?.predicted === 'fraud' ? 'warning' : 'success',
@@ -250,10 +262,15 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       return json(toDetail(call));
     }),
 
-    // The synthetic corpus has no recordings, and the mock does not keep uploaded files.
-    http.get(api('/calls/:callId/audio'), ({ request }) => {
+    // Only the calls an upload was attached to have a recording; the synthetic corpus has none.
+    http.get(api('/calls/:callId/audio'), ({ request, params }) => {
       if (!authenticate(request)) return unauthorized();
-      return error(404, 'no_recording', 'This call has no recording.');
+      const call = db.calls.find((candidate) => candidate.id === params.callId);
+      if (!call) return error(404, 'not_found', 'Call not found.');
+      if (!call.recording) return error(404, 'no_recording', 'This call has no recording.');
+      return new HttpResponse(call.recording, {
+        headers: { 'Content-Type': call.recording.type || 'application/octet-stream' },
+      });
     }),
 
     // The mock analyses nothing: after a short wait the job points to a call that already exists.
@@ -277,6 +294,7 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
         error: null,
         requestedBy: user.id,
         readyAt: Date.now() + MOCK_ANALYSIS_MS,
+        file,
       };
       db.analyses.unshift(job);
       return json(toJob(job), 202);

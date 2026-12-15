@@ -107,6 +107,7 @@ async def test_call_detail_hides_the_ground_truth(analyst: AsyncClient) -> None:
     detail = response.json()
     assert_matches("CallDetail", detail)
     assert detail["transcript"] and "groundTruth" not in detail and "ground_truth" not in detail
+    assert detail["hasRecording"] is False  # the synthetic corpus has no audio
     assert_error(await analyst.get("/calls/C-9999"), 404, "not_found")
     assert_error(await analyst.get("/calls/C-1000/audio"), 404, "no_recording")
 
@@ -182,6 +183,7 @@ async def test_upload_analysis_call_and_notification(analyst: AsyncClient, seede
     call = (await analyst.get("/calls/C-1030")).json()
     assert_matches("CallDetail", call)
     assert call["language"] == "kk" and call["durationSec"] == 3 and call["reviewStatus"] == "pending"
+    assert call["hasRecording"] is True
     assert (await analyst.get("/calls")).json()["items"][0]["id"] == "C-1030"
 
     audio = await analyst.get("/calls/C-1030/audio")

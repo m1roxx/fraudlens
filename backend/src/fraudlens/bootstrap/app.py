@@ -39,7 +39,7 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     app = FastAPI(
         title="FraudLens API",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
         docs_url=f"{API_PREFIX}/docs",
         openapi_url=f"{API_PREFIX}/openapi.json",

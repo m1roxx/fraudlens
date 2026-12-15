@@ -1,8 +1,16 @@
 import { ArrowLeftIcon, XIcon } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ReviewActions } from '@/features/review-call';
-import { ReviewStatusBadge, ScoreBreakdown, Transcript, useGetCallQuery } from '@/entities/call';
+import {
+  RecordingPlayer,
+  ReviewStatusBadge,
+  ScoreBreakdown,
+  Transcript,
+  useGetCallQuery,
+  type RecordingPlayerHandle,
+} from '@/entities/call';
 import { getErrorMessage } from '@/shared/api';
 import { formatDateTime, formatDuration } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
@@ -14,12 +22,21 @@ import { Separator } from '@/shared/ui/separator';
 export function CallDetailPanel({ callId, onClose }: { callId: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const { data: call, error, isLoading, refetch } = useGetCallQuery(callId);
+  // The player and the transcript follow each other: the position marks the segment, a segment seeks.
+  const player = useRef<RecordingPlayerHandle>(null);
+  const [position, setPosition] = useState<{ callId: string; sec: number | null }>({ callId, sec: null });
+  const currentSec = position.callId === callId ? position.sec : null;
 
   return (
     <Card>
       <CardHeader>
         {/* Below xl the panel replaces the list, so it offers the way back. */}
-        <Button variant="ghost" size="sm" className="col-span-full -ml-2 justify-self-start xl:hidden" onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="col-span-full -ml-2 justify-self-start xl:hidden"
+          onClick={onClose}
+        >
           <ArrowLeftIcon data-icon="inline-start" />
           {t('calls.backToList')}
         </Button>
@@ -81,7 +98,19 @@ export function CallDetailPanel({ callId, onClose }: { callId: string; onClose: 
             <Separator />
             <section className="grid gap-3">
               <h3 className="text-sm font-medium">{t('calls.detail.transcript')}</h3>
-              <Transcript segments={call.transcript} />
+              {call.hasRecording && (
+                <RecordingPlayer
+                  key={call.id}
+                  ref={player}
+                  callId={call.id}
+                  onTimeChange={(sec) => setPosition({ callId: call.id, sec })}
+                />
+              )}
+              <Transcript
+                segments={call.transcript}
+                currentSec={call.hasRecording ? currentSec : null}
+                onSeek={call.hasRecording ? (sec) => player.current?.playFrom(sec) : undefined}
+              />
             </section>
             <Separator />
             <section className="grid gap-3">

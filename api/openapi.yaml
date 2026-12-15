@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FraudLens API
-  version: 0.2.0
+  version: 0.3.0
   description: >
     Contract between the FraudLens frontend and the call-analysis service.
     The frontend generates its types from this file (`pnpm gen:api`), the
@@ -417,8 +417,11 @@ components:
       allOf:
         - $ref: '#/components/schemas/CallSummary'
         - type: object
-          required: [transcript, reviewedBy]
+          required: [transcript, reviewedBy, hasRecording]
           properties:
+            hasRecording:
+              type: boolean
+              description: Whether `GET /calls/{callId}/audio` has a recording to play.
             transcript:
               type: array
               items: { $ref: '#/components/schemas/TranscriptSegment' }
