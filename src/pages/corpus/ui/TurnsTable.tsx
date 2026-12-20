@@ -1,10 +1,11 @@
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
+import { List, type RowComponentProps } from 'react-window';
 
 import { cn } from '@/shared/lib/utils';
 
 import type { SortKey, Sorting, TurnRow } from '../lib/rows';
-import { ROW_GRID, TurnTableRow } from './TurnTableRow';
+import { ROW_GRID, ROW_HEIGHT, TurnTableRow } from './TurnTableRow';
 
 interface TurnsTableProps {
   rows: TurnRow[];
@@ -13,6 +14,18 @@ interface TurnsTableProps {
   selectedId?: string;
   onSort: (key: SortKey) => void;
   onSelect: (row: TurnRow) => void;
+}
+
+type RowData = Pick<TurnsTableProps, 'rows' | 'threshold' | 'selectedId' | 'onSelect'>;
+
+function VirtualRow({ index, style, rows, threshold, selectedId, onSelect }: RowComponentProps<RowData>) {
+  const row = rows[index];
+  if (!row) return null;
+  return (
+    <div role="presentation" style={style}>
+      <TurnTableRow row={row} threshold={threshold} selected={row.id === selectedId} onSelect={() => onSelect(row)} />
+    </div>
+  );
 }
 
 export function TurnsTable({ rows, threshold, sorting, selectedId, onSort, onSelect }: TurnsTableProps) {
@@ -51,17 +64,16 @@ export function TurnsTable({ rows, threshold, sorting, selectedId, onSort, onSel
           </div>
         </div>
       </div>
-      <div role="rowgroup" data-testid="corpus-rows" className="h-[36rem] overflow-y-auto [scrollbar-gutter:stable]">
-        {rows.map((row) => (
-          <TurnTableRow
-            key={row.id}
-            row={row}
-            threshold={threshold}
-            selected={row.id === selectedId}
-            onSelect={() => onSelect(row)}
-          />
-        ))}
-      </div>
+      <List
+        role="rowgroup"
+        data-testid="corpus-rows"
+        className="h-[36rem] [scrollbar-gutter:stable]"
+        rowComponent={VirtualRow}
+        rowCount={rows.length}
+        rowHeight={ROW_HEIGHT}
+        rowProps={{ rows, threshold, selectedId, onSelect }}
+        overscanCount={5}
+      />
     </div>
   );
 }
