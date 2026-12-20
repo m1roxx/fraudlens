@@ -1,0 +1,139 @@
+{
+  "name": "a2-initial",
+  "commit": "fe7f724",
+  "measuredAt": "2026-12-20T18:42:30.301Z",
+  "machine": "Apple M2, Node.js v26.11.0",
+  "runs": 5,
+  "bundle": {
+    "initialKb": 1265.702,
+    "initialGzipKb": 376.86,
+    "chunks": [
+      {
+        "name": "corpus-DcqCHnJj.js",
+        "kb": 1836.998,
+        "gzipKb": 410.443,
+        "initial": false
+      },
+      {
+        "name": "index-DRSlLD1M.js",
+        "kb": 1265.702,
+        "gzipKb": 376.86,
+        "initial": true
+      },
+      {
+        "name": "browser-CW1MM7zu.js",
+        "kb": 421.397,
+        "gzipKb": 162.068,
+        "initial": false
+      }
+    ]
+  },
+  "loading": {
+    "login": {
+      "score": 99,
+      "fcpMs": 744.136,
+      "lcpMs": 744.136,
+      "speedIndexMs": 747,
+      "tbtMs": 0,
+      "scriptKb": 539.432,
+      "unusedScriptKb": 301.314
+    },
+    "corpus": {
+      "score": 66,
+      "fcpMs": 741.841,
+      "lcpMs": 741.841,
+      "speedIndexMs": 1804,
+      "tbtMs": 1770.8590000000002,
+      "scriptKb": 539.432,
+      "unusedScriptKb": 243.478
+    }
+  },
+  "latency": {
+    "ready": 1883.8999999985099,
+    "domNodes": 113471,
+    "heapMb": 59.30860900878906,
+    "search": 312,
+    "threshold": 320,
+    "sort": 1240,
+    "open": 856
+  },
+  "latencySamples": [
+    {
+      "ready": 1872.6000000014901,
+      "domNodes": 113471,
+      "heapMb": 59.30856704711914,
+      "search": 312,
+      "threshold": 320,
+      "sort": 1232,
+      "open": 856
+    },
+    {
+      "ready": 1899.699999999255,
+      "domNodes": 113471,
+      "heapMb": 59.308738708496094,
+      "search": 312,
+      "threshold": 320,
+      "sort": 1240,
+      "open": 856
+    },
+    {
+      "ready": 1875.0999999977648,
+      "domNodes": 113471,
+      "heapMb": 59.31369400024414,
+      "search": 312,
+      "threshold": 328,
+      "sort": 1256,
+      "open": 856
+    },
+    {
+      "ready": 1903.8999999985099,
+      "domNodes": 113471,
+      "heapMb": 59.30838394165039,
+      "search": 304,
+      "threshold": 328,
+      "sort": 1232,
+      "open": 856
+    },
+    {
+      "ready": 1883.8999999985099,
+      "domNodes": 113471,
+      "heapMb": 59.30860900878906,
+      "search": 312,
+      "threshold": 320,
+      "sort": 1240,
+      "open": 920
+    }
+  ],
+  "renders": {
+    "load": {
+      "commits": 10,
+      "ms": 426.00000001490116,
+      "components": 19123,
+      "rows": 8706
+    },
+    "search": {
+      "commits": 12,
+      "ms": 315.3000000156462,
+      "components": 20098,
+      "rows": 8755
+    },
+    "threshold": {
+      "commits": 15,
+      "ms": 1293.9999999292195,
+      "components": 90295,
+      "rows": 43530
+    },
+    "sort": {
+      "commits": 3,
+      "ms": 975.2000000327826,
+      "components": 18059,
+      "rows": 8706
+    },
+    "open": {
+      "commits": 3,
+      "ms": 713.7999999672174,
+      "components": 18069,
+      "rows": 8706
+    }
+  }
+}

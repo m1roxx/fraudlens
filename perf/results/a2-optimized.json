@@ -1,0 +1,355 @@
+{
+  "name": "a2-optimized",
+  "commit": "6c7d2f2",
+  "measuredAt": "2026-12-20T18:56:50.726Z",
+  "machine": "Apple M2, Node.js v26.11.0",
+  "runs": 5,
+  "bundle": {
+    "initialKb": 737.9530000000001,
+    "initialGzipKb": 235.618,
+    "chunks": [
+      {
+        "name": "corpus-DcqCHnJj.js",
+        "kb": 1836.998,
+        "gzipKb": 410.443,
+        "initial": false
+      },
+      {
+        "name": "vendor-DD7Qod3q.js",
+        "kb": 453.371,
+        "gzipKb": 142.612,
+        "initial": true
+      },
+      {
+        "name": "browser-ChwJ0qDW.js",
+        "kb": 421.442,
+        "gzipKb": 162.094,
+        "initial": false
+      },
+      {
+        "name": "chart--qoHv89c.js",
+        "kb": 309.185,
+        "gzipKb": 87.574,
+        "initial": false
+      },
+      {
+        "name": "index-D6vRcA8R.js",
+        "kb": 145.574,
+        "gzipKb": 42.665,
+        "initial": true
+      },
+      {
+        "name": "switch-language-DMpv6dOB.js",
+        "kb": 118.637,
+        "gzipKb": 35.989,
+        "initial": false
+      },
+      {
+        "name": "dist-_wkB2PcC.js",
+        "kb": 53.837,
+        "gzipKb": 19.217,
+        "initial": true
+      },
+      {
+        "name": "corpus-C3WN83Ce.js",
+        "kb": 36.514,
+        "gzipKb": 12.289,
+        "initial": false
+      },
+      {
+        "name": "select-BwBGUk5v.js",
+        "kb": 27.876,
+        "gzipKb": 8.94,
+        "initial": true
+      },
+      {
+        "name": "clsx-CcD_hhlC.js",
+        "kb": 26.065,
+        "gzipKb": 10.579,
+        "initial": true
+      },
+      {
+        "name": "BarChart-Coxdgr4x.js",
+        "kb": 16.976,
+        "gzipKb": 5.885,
+        "initial": false
+      },
+      {
+        "name": "LineChart-Td2dCZ3g.js",
+        "kb": 14.661,
+        "gzipKb": 4.767,
+        "initial": false
+      },
+      {
+        "name": "dist-CeRa6rwP.js",
+        "kb": 14.003,
+        "gzipKb": 4.889,
+        "initial": true
+      },
+      {
+        "name": "calls-jcn667hm.js",
+        "kb": 12.085,
+        "gzipKb": 3.994,
+        "initial": false
+      },
+      {
+        "name": "slider-CDZt5me2.js",
+        "kb": 11.507,
+        "gzipKb": 4.506,
+        "initial": false
+      },
+      {
+        "name": "experiments-CN7vgbIf.js",
+        "kb": 9.347,
+        "gzipKb": 3.412,
+        "initial": false
+      },
+      {
+        "name": "query-state-8jNQHxEJ.js",
+        "kb": 7.73,
+        "gzipKb": 2.262,
+        "initial": true
+      },
+      {
+        "name": "button-ZyxcSecO.js",
+        "kb": 6.714,
+        "gzipKb": 2.642,
+        "initial": true
+      },
+      {
+        "name": "dashboard-DPgHCm_o.js",
+        "kb": 4.571,
+        "gzipKb": 1.666,
+        "initial": false
+      },
+      {
+        "name": "settings-yvk7q7T1.js",
+        "kb": 4.46,
+        "gzipKb": 1.504,
+        "initial": false
+      },
+      {
+        "name": "analyses-BtklF4pL.js",
+        "kb": 3.84,
+        "gzipKb": 1.566,
+        "initial": false
+      },
+      {
+        "name": "forbidden-D3g96qLe.js",
+        "kb": 3.258,
+        "gzipKb": 1.207,
+        "initial": false
+      },
+      {
+        "name": "login-BjYwuSU1.js",
+        "kb": 3.056,
+        "gzipKb": 1.298,
+        "initial": false
+      },
+      {
+        "name": "card-D4Y0s3rg.js",
+        "kb": 1.867,
+        "gzipKb": 0.677,
+        "initial": false
+      },
+      {
+        "name": "MagnifyingGlass.es-CDiq0WkV.js",
+        "kb": 1.71,
+        "gzipKb": 0.704,
+        "initial": false
+      },
+      {
+        "name": "users-DkyuoOlQ.js",
+        "kb": 1.417,
+        "gzipKb": 0.708,
+        "initial": false
+      },
+      {
+        "name": "EarlyDetectionChart-94i1LgIf.js",
+        "kb": 1.397,
+        "gzipKb": 0.73,
+        "initial": false
+      },
+      {
+        "name": "table-CrMlbcgr.js",
+        "kb": 1.252,
+        "gzipKb": 0.512,
+        "initial": false
+      },
+      {
+        "name": "notifications-C0DcmCs-.js",
+        "kb": 1.012,
+        "gzipKb": 0.535,
+        "initial": false
+      },
+      {
+        "name": "input-CgaPxzHK.js",
+        "kb": 0.916,
+        "gzipKb": 0.471,
+        "initial": false
+      },
+      {
+        "name": "rolldown-runtime-BLXQ4ufn.js",
+        "kb": 0.779,
+        "gzipKb": 0.45,
+        "initial": true
+      },
+      {
+        "name": "api-BX8C-yTS.js",
+        "kb": 0.681,
+        "gzipKb": 0.455,
+        "initial": true
+      },
+      {
+        "name": "IconBase.es-upvFkAYp.js",
+        "kb": 0.644,
+        "gzipKb": 0.431,
+        "initial": true
+      },
+      {
+        "name": "not-found-ChBz-CJt.js",
+        "kb": 0.593,
+        "gzipKb": 0.351,
+        "initial": false
+      },
+      {
+        "name": "dist-C4zsKO7A.js",
+        "kb": 0.471,
+        "gzipKb": 0.335,
+        "initial": true
+      },
+      {
+        "name": "page-header-BV2M4Ip0.js",
+        "kb": 0.418,
+        "gzipKb": 0.279,
+        "initial": false
+      },
+      {
+        "name": "hooks-Bo7_L4m6.js",
+        "kb": 0.359,
+        "gzipKb": 0.243,
+        "initial": false
+      },
+      {
+        "name": "mockSettings-Cbv9qT0l.js",
+        "kb": 0.231,
+        "gzipKb": 0.19,
+        "initial": false
+      },
+      {
+        "name": "routes-BRkwqLte.js",
+        "kb": 0.208,
+        "gzipKb": 0.141,
+        "initial": true
+      }
+    ]
+  },
+  "loading": {
+    "login": {
+      "score": 97,
+      "fcpMs": 950.95,
+      "lcpMs": 950.95,
+      "speedIndexMs": 952,
+      "tbtMs": 0,
+      "scriptKb": 441.095,
+      "unusedScriptKb": 164.595
+    },
+    "corpus": {
+      "score": 99,
+      "fcpMs": 660.923,
+      "lcpMs": 680.22,
+      "speedIndexMs": 892,
+      "tbtMs": 8.385999999999967,
+      "scriptKb": 422.087,
+      "unusedScriptKb": 118.085
+    }
+  },
+  "latency": {
+    "ready": 335.30000000074506,
+    "domNodes": 527,
+    "heapMb": 12.354660034179688,
+    "search": 16,
+    "threshold": 24,
+    "sort": 56,
+    "open": 56
+  },
+  "latencySamples": [
+    {
+      "ready": 336.5,
+      "domNodes": 527,
+      "heapMb": 12.315593719482422,
+      "search": 16,
+      "threshold": 24,
+      "sort": 56,
+      "open": 56
+    },
+    {
+      "ready": 346.19999999925494,
+      "domNodes": 527,
+      "heapMb": 12.354976654052734,
+      "search": 16,
+      "threshold": 24,
+      "sort": 56,
+      "open": 48
+    },
+    {
+      "ready": 327.5999999977648,
+      "domNodes": 527,
+      "heapMb": 12.354839324951172,
+      "search": 16,
+      "threshold": 24,
+      "sort": 56,
+      "open": 56
+    },
+    {
+      "ready": 335.30000000074506,
+      "domNodes": 527,
+      "heapMb": 12.354572296142578,
+      "search": 16,
+      "threshold": 24,
+      "sort": 48,
+      "open": 56
+    },
+    {
+      "ready": 329,
+      "domNodes": 527,
+      "heapMb": 12.354660034179688,
+      "search": 16,
+      "threshold": 24,
+      "sort": 56,
+      "open": 56
+    }
+  ],
+  "renders": {
+    "load": {
+      "commits": 18,
+      "ms": 59.30000000074506,
+      "components": 1779,
+      "rows": 15
+    },
+    "search": {
+      "commits": 4,
+      "ms": 33.399999998509884,
+      "components": 1646,
+      "rows": 41
+    },
+    "threshold": {
+      "commits": 15,
+      "ms": 30.00000000745058,
+      "components": 3390,
+      "rows": 0
+    },
+    "sort": {
+      "commits": 1,
+      "ms": 7.100000001490116,
+      "components": 75,
+      "rows": 15
+    },
+    "open": {
+      "commits": 3,
+      "ms": 1.800000000745058,
+      "components": 58,
+      "rows": 1
+    }
+  }
+}

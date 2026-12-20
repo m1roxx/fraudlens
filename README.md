@@ -19,6 +19,8 @@ experimental results.
 | API contract | [api/openapi.yaml](api/openapi.yaml) |
 | Mock backend | [mocks/](mocks/) |
 | Backend: how to run it and its architecture | [backend/README.md](backend/README.md) |
+| Performance of the Corpus page, before and after (Assignment 2) | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
+| Text corpus of the Corpus page | [data/](data/README.md) |
 
 ## Stack
 
@@ -56,6 +58,7 @@ page and press **Sign in**.
 | `pnpm check` | Type check, lint (including the architecture rules) and tests |
 | `pnpm test` | Unit and integration tests |
 | `pnpm lint` | ESLint |
+| `pnpm perf <ref>...` | Build and measure versions of the app, see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 | `pnpm gen:api` | Regenerate `src/shared/api/schema.d.ts` from `api/openapi.yaml` |
 
 ## Configuration
