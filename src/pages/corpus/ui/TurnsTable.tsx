@@ -1,9 +1,10 @@
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/utils';
 
-import type { SortKey, Sorting, TurnRow } from '../lib/rows';
+import { getOutcome, type SortKey, type Sorting, type TurnRow } from '../lib/rows';
 import { ROW_GRID, TurnTableRow } from './TurnTableRow';
 
 interface TurnsTableProps {
@@ -15,7 +16,14 @@ interface TurnsTableProps {
   onSelect: (row: TurnRow) => void;
 }
 
-export function TurnsTable({ rows, threshold, sorting, selectedId, onSort, onSelect }: TurnsTableProps) {
+export const TurnsTable = memo(function TurnsTable({
+  rows,
+  threshold,
+  sorting,
+  selectedId,
+  onSort,
+  onSelect,
+}: TurnsTableProps) {
   const { t } = useTranslation();
 
   const sortable = (key: SortKey, className?: string) => (
@@ -56,12 +64,13 @@ export function TurnsTable({ rows, threshold, sorting, selectedId, onSort, onSel
           <TurnTableRow
             key={row.id}
             row={row}
-            threshold={threshold}
+            outcome={getOutcome(row.dialogue, threshold)}
+            alarm={row.turn.risk >= threshold}
             selected={row.id === selectedId}
-            onSelect={() => onSelect(row)}
+            onSelect={onSelect}
           />
         ))}
       </div>
     </div>
   );
-}
+});

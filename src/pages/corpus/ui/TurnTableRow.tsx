@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/utils';
 import { Badge } from '@/shared/ui/badge';
 
 import { formatChange, formatRisk } from '../lib/format';
-import { getOutcome, type Outcome, type TurnRow } from '../lib/rows';
+import type { Outcome, TurnRow } from '../lib/rows';
 
 /**
  * Columns of the header and of every row. They depend on the width of the table, not of the
@@ -25,26 +26,31 @@ const OUTCOME_STYLES: Record<Outcome, string> = {
 
 interface TurnTableRowProps {
   row: TurnRow;
-  threshold: number;
+  /** Decision of the model on the call, and whether the risk of this utterance is above the threshold. */
+  outcome: Outcome;
+  alarm: boolean;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (row: TurnRow) => void;
 }
 
-export function TurnTableRow({ row, threshold, selected, onSelect }: TurnTableRowProps) {
+/**
+ * Gets the consequences of the threshold, not the threshold itself: a step of the slider
+ * then renders only the rows whose decision or alarm has changed.
+ */
+export const TurnTableRow = memo(function TurnTableRow({ row, outcome, alarm, selected, onSelect }: TurnTableRowProps) {
   const { t, i18n } = useTranslation();
   const { dialogue, turn } = row;
-  const outcome = getOutcome(dialogue, threshold);
 
   return (
     <div
       role="row"
       tabIndex={0}
       aria-selected={selected}
-      onClick={onSelect}
+      onClick={() => onSelect(row)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onSelect();
+          onSelect(row);
         }
       }}
       style={{ height: ROW_HEIGHT }}
@@ -66,7 +72,7 @@ export function TurnTableRow({ row, threshold, selected, onSelect }: TurnTableRo
         <p className="truncate">{t(`corpus.domain.${dialogue.domain}`)}</p>
         <p className="truncate text-xs text-muted-foreground">{t(`call.language.${dialogue.language}`)}</p>
       </div>
-      <p role="cell" className={cn('text-right tabular-nums', turn.risk >= threshold && 'font-medium text-destructive')}>
+      <p role="cell" className={cn('text-right tabular-nums', alarm && 'font-medium text-destructive')}>
         {formatRisk(turn.risk, i18n.language)}
       </p>
       <p role="cell" className="hidden text-right text-muted-foreground tabular-nums @4xl:block">
@@ -79,4 +85,4 @@ export function TurnTableRow({ row, threshold, selected, onSelect }: TurnTableRo
       </div>
     </div>
   );
-}
+});

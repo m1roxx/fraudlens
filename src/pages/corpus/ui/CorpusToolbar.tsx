@@ -1,4 +1,5 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Input } from '@/shared/ui/input';
@@ -30,7 +31,12 @@ interface CorpusToolbarProps {
   onThresholdChange: (threshold: number) => void;
 }
 
-export function CorpusToolbar({ filters, onFiltersChange, threshold, onThresholdChange }: CorpusToolbarProps) {
+export const CorpusToolbar = memo(function CorpusToolbar({
+  filters,
+  onFiltersChange,
+  threshold,
+  onThresholdChange,
+}: CorpusToolbarProps) {
   const { t } = useTranslation();
   return (
     <div className="@container grid gap-4">
@@ -121,4 +127,4 @@ export function CorpusToolbar({ filters, onFiltersChange, threshold, onThreshold
       </div>
     </div>
   );
-}
+});

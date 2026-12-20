@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatPercent } from '@/shared/lib/format';
@@ -7,7 +8,7 @@ import type { CorpusMetrics } from '../lib/metrics';
 
 const METRICS = ['f1', 'precision', 'recall', 'falseAlarmRate', 'hardFalseAlarmRate'] as const;
 
-export function MetricsCards({ metrics }: { metrics: CorpusMetrics }) {
+export const MetricsCards = memo(function MetricsCards({ metrics }: { metrics: CorpusMetrics }) {
   const { t, i18n } = useTranslation();
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -24,4 +25,4 @@ export function MetricsCards({ metrics }: { metrics: CorpusMetrics }) {
       ))}
     </div>
   );
-}
+});

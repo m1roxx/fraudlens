@@ -1,17 +1,21 @@
+import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/shared/ui/chart';
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/shared/ui/chart';
 
 import type { EarlyPoint } from '../lib/metrics';
 
 /** Quality of the model against the number of utterances it has heard. */
-export function EarlyDetectionChart({ points }: { points: EarlyPoint[] }) {
+export const EarlyDetectionChart = memo(function EarlyDetectionChart({ points }: { points: EarlyPoint[] }) {
   const { t } = useTranslation();
-  const config = {
-    f1: { label: t('corpus.metric.f1'), color: 'var(--chart-accent)' },
-    falseAlarmRate: { label: t('corpus.metric.falseAlarmRate'), color: 'var(--chart-fraud)' },
-  };
+  const config = useMemo<ChartConfig>(
+    () => ({
+      f1: { label: t('corpus.metric.f1'), color: 'var(--chart-accent)' },
+      falseAlarmRate: { label: t('corpus.metric.falseAlarmRate'), color: 'var(--chart-fraud)' },
+    }),
+    [t],
+  );
 
   return (
     <ChartContainer config={config} className="h-56 w-full">
@@ -41,4 +45,4 @@ export function EarlyDetectionChart({ points }: { points: EarlyPoint[] }) {
       </LineChart>
     </ChartContainer>
   );
-}
+});

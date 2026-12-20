@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorMessage, type CorpusDialogue } from '@/shared/api';
@@ -46,8 +46,19 @@ export function CorpusPage() {
   const metrics = useMemo(() => computeMetrics(dialogues, threshold), [dialogues, threshold]);
   const early = useMemo(() => computeEarlyDetection(dialogues, threshold), [dialogues, threshold]);
 
-  const sortBy = (key: SortKey) =>
-    setSorting({ key, descending: sorting.key === key ? !sorting.descending : key !== 'position' });
+  // Stable callbacks: without them the memoised children would get new props on every render.
+  const changeFilters = useCallback(
+    (patch: Partial<CorpusFilters>) => setFilters((current) => ({ ...current, ...patch })),
+    [],
+  );
+  const sortBy = useCallback(
+    (key: SortKey) =>
+      setSorting((current) => ({
+        key,
+        descending: current.key === key ? !current.descending : key !== 'position',
+      })),
+    [],
+  );
 
   return (
     <>
@@ -82,7 +93,7 @@ export function CorpusPage() {
               <CardContent className="grid gap-4 *:min-w-0">
                 <CorpusToolbar
                   filters={filters}
-                  onFiltersChange={(patch) => setFilters({ ...filters, ...patch })}
+                  onFiltersChange={changeFilters}
                   threshold={threshold}
                   onThresholdChange={setThreshold}
                 />
