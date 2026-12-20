@@ -10,17 +10,38 @@ import { AppLayout } from './layouts/AppLayout';
 
 // Every page is a separate chunk: its code, and the API endpoints it injects,
 // are downloaded only when the page is first opened.
-const LoginPage = lazy(() => import('@/pages/login'));
-const DashboardPage = lazy(() => import('@/pages/dashboard'));
-const CallsPage = lazy(() => import('@/pages/calls'));
-const AnalysesPage = lazy(() => import('@/pages/analyses'));
-const CorpusPage = lazy(() => import('@/pages/corpus'));
-const ExperimentsPage = lazy(() => import('@/pages/experiments'));
-const NotificationsPage = lazy(() => import('@/pages/notifications'));
-const SettingsPage = lazy(() => import('@/pages/settings'));
-const UsersPage = lazy(() => import('@/pages/users'));
+const pages = {
+  login: () => import('@/pages/login'),
+  dashboard: () => import('@/pages/dashboard'),
+  calls: () => import('@/pages/calls'),
+  analyses: () => import('@/pages/analyses'),
+  corpus: () => import('@/pages/corpus'),
+  experiments: () => import('@/pages/experiments'),
+  notifications: () => import('@/pages/notifications'),
+  settings: () => import('@/pages/settings'),
+  users: () => import('@/pages/users'),
+};
+const LoginPage = lazy(pages.login);
+const DashboardPage = lazy(pages.dashboard);
+const CallsPage = lazy(pages.calls);
+const AnalysesPage = lazy(pages.analyses);
+const CorpusPage = lazy(pages.corpus);
+const ExperimentsPage = lazy(pages.experiments);
+const NotificationsPage = lazy(pages.notifications);
+const SettingsPage = lazy(pages.settings);
+const UsersPage = lazy(pages.users);
 const ForbiddenPage = lazy(() => import('@/pages/forbidden'));
 const NotFoundPage = lazy(() => import('@/pages/not-found'));
+
+/**
+ * Starts downloading the page of the address the app was opened with. Called at start-up,
+ * so the chunk loads while the app is still starting instead of after its first render.
+ * The second import of the same module by `lazy` then resolves at once.
+ */
+export function preloadPage(pathname: string) {
+  const name = pathname.split('/')[1] ?? '';
+  if (name in pages) void pages[name as keyof typeof pages]();
+}
 
 /** Lets signed-in users through and sends everyone else to the login page. */
 function ProtectedLayout() {

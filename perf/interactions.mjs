@@ -99,6 +99,8 @@ async function openCorpus(browser, url, scripts) {
   await page.goto(`${url}/corpus`);
   await page.locator(ROWS).first().waitFor();
   const readyMs = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(performance.now()))));
+  // The chart may come later than the table; the steps start only when the page is complete.
+  await page.locator('.recharts-surface').first().waitFor();
   await settle(page);
   return { context, page, cdp, readyMs };
 }
