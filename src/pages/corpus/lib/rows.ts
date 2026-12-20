@@ -74,8 +74,11 @@ export function filterRows(rows: TurnRow[], filters: CorpusFilters, threshold: n
 
 export function sortRows(rows: TurnRow[], { key, descending }: Sorting): TurnRow[] {
   const direction = descending ? -1 : 1;
-  const inOrder = (a: TurnRow, b: TurnRow) =>
-    a.dialogue.id.localeCompare(b.dialogue.id) || a.position - b.position;
+  // The ids are plain ASCII, so comparing the strings gives the order without the cost of `localeCompare`.
+  const inOrder = (a: TurnRow, b: TurnRow) => {
+    const [first, second] = [a.dialogue.id, b.dialogue.id];
+    return first === second ? a.position - b.position : first < second ? -1 : 1;
+  };
   return [...rows].sort((a, b) => {
     if (key === 'position') return direction * inOrder(a, b);
     const difference = key === 'risk' ? a.turn.risk - b.turn.risk : a.change - b.change;

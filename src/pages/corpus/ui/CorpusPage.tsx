@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getErrorMessage } from '@/shared/api';
+import { getErrorMessage, type CorpusDialogue } from '@/shared/api';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -25,6 +25,9 @@ import { EarlyDetectionChart } from './EarlyDetectionChart';
 import { MetricsCards } from './MetricsCards';
 import { TurnsTable } from './TurnsTable';
 
+/** One array for all renders without data, so that the memoised values stay the same. */
+const NO_DIALOGUES: CorpusDialogue[] = [];
+
 export function CorpusPage() {
   const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useGetCorpusQuery();
@@ -33,11 +36,15 @@ export function CorpusPage() {
   const [threshold, setThreshold] = useState(0.5);
   const [selected, setSelected] = useState<TurnRow>();
 
-  const dialogues = data?.dialogues ?? [];
-  const allRows = toRows(dialogues);
-  const rows = sortRows(filterRows(allRows, filters, threshold), sorting);
-  const metrics = computeMetrics(dialogues, threshold);
-  const early = computeEarlyDetection(dialogues, threshold);
+  const dialogues = data?.dialogues ?? NO_DIALOGUES;
+  // The decision of the model is a filter only when one is chosen. Otherwise the threshold
+  // does not change the list, and moving the slider must not filter and sort it again.
+  const filterThreshold = filters.outcome === 'all' ? 0 : threshold;
+  const allRows = useMemo(() => toRows(dialogues), [dialogues]);
+  const filteredRows = useMemo(() => filterRows(allRows, filters, filterThreshold), [allRows, filters, filterThreshold]);
+  const rows = useMemo(() => sortRows(filteredRows, sorting), [filteredRows, sorting]);
+  const metrics = useMemo(() => computeMetrics(dialogues, threshold), [dialogues, threshold]);
+  const early = useMemo(() => computeEarlyDetection(dialogues, threshold), [dialogues, threshold]);
 
   const sortBy = (key: SortKey) =>
     setSorting({ key, descending: sorting.key === key ? !sorting.descending : key !== 'position' });
