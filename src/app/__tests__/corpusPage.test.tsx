@@ -3,11 +3,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 
+import CorpusPage from '@/pages/corpus';
 import { baseApi, tokenStorage } from '@/shared/api';
 import { i18n } from '@/shared/i18n';
 import { createTestServer } from '@mocks/server';
-
-import { CorpusPage } from '../CorpusPage';
 
 const { server } = createTestServer();
 
