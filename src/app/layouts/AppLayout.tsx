@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  ChatsTeardropIcon,
   FlaskIcon,
   GearSixIcon,
   PhoneCallIcon,
@@ -35,6 +36,7 @@ const NAV = [
   { to: routes.dashboard, key: 'dashboard', Icon: SquaresFourIcon },
   { to: routes.calls, key: 'calls', Icon: PhoneCallIcon },
   { to: routes.analyses, key: 'analyses', Icon: WaveformIcon },
+  { to: routes.corpus, key: 'corpus', Icon: ChatsTeardropIcon },
   { to: routes.experiments, key: 'experiments', Icon: FlaskIcon },
   { to: routes.notifications, key: 'notifications', Icon: BellIcon },
   { to: routes.users, key: 'users', Icon: UsersThreeIcon, only: 'admin' },

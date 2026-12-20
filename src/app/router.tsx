@@ -1,25 +1,23 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
+import LoginPage from '@/pages/login';
+import DashboardPage from '@/pages/dashboard';
+import CallsPage from '@/pages/calls';
+import AnalysesPage from '@/pages/analyses';
+import CorpusPage from '@/pages/corpus';
+import ExperimentsPage from '@/pages/experiments';
+import NotificationsPage from '@/pages/notifications';
+import SettingsPage from '@/pages/settings';
+import UsersPage from '@/pages/users';
+import ForbiddenPage from '@/pages/forbidden';
+import NotFoundPage from '@/pages/not-found';
 import { selectIsAuthenticated, useGetMeQuery } from '@/entities/session';
 import type { Role } from '@/shared/api';
 import { routes } from '@/shared/config';
 
 import { AppLayout } from './layouts/AppLayout';
-
-// Every page is a separate chunk: its code, and the API endpoints it injects,
-// are downloaded only when the page is first opened.
-const LoginPage = lazy(() => import('@/pages/login'));
-const DashboardPage = lazy(() => import('@/pages/dashboard'));
-const CallsPage = lazy(() => import('@/pages/calls'));
-const AnalysesPage = lazy(() => import('@/pages/analyses'));
-const ExperimentsPage = lazy(() => import('@/pages/experiments'));
-const NotificationsPage = lazy(() => import('@/pages/notifications'));
-const SettingsPage = lazy(() => import('@/pages/settings'));
-const UsersPage = lazy(() => import('@/pages/users'));
-const ForbiddenPage = lazy(() => import('@/pages/forbidden'));
-const NotFoundPage = lazy(() => import('@/pages/not-found'));
 
 /** Lets signed-in users through and sends everyone else to the login page. */
 function ProtectedLayout() {
@@ -45,29 +43,28 @@ function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
 
 export function AppRouter() {
   return (
-    <Suspense fallback={null}>
-      <Routes>
-        <Route path={routes.login} element={<LoginPage />} />
-        <Route element={<ProtectedLayout />}>
-          <Route index element={<Navigate to={routes.dashboard} replace />} />
-          <Route path={routes.dashboard} element={<DashboardPage />} />
-          <Route path={routes.calls} element={<CallsPage />} />
-          <Route path={`${routes.calls}/:callId`} element={<CallsPage />} />
-          <Route path={routes.analyses} element={<AnalysesPage />} />
-          <Route path={routes.experiments} element={<ExperimentsPage />} />
-          <Route path={routes.notifications} element={<NotificationsPage />} />
-          <Route
-            path={routes.users}
-            element={
-              <RequireRole role="admin">
-                <UsersPage />
-              </RequireRole>
-            }
-          />
-          <Route path={routes.settings} element={<SettingsPage />} />
-        </Route>
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+    <Routes>
+      <Route path={routes.login} element={<LoginPage />} />
+      <Route element={<ProtectedLayout />}>
+        <Route index element={<Navigate to={routes.dashboard} replace />} />
+        <Route path={routes.dashboard} element={<DashboardPage />} />
+        <Route path={routes.calls} element={<CallsPage />} />
+        <Route path={`${routes.calls}/:callId`} element={<CallsPage />} />
+        <Route path={routes.analyses} element={<AnalysesPage />} />
+        <Route path={routes.corpus} element={<CorpusPage />} />
+        <Route path={routes.experiments} element={<ExperimentsPage />} />
+        <Route path={routes.notifications} element={<NotificationsPage />} />
+        <Route
+          path={routes.users}
+          element={
+            <RequireRole role="admin">
+              <UsersPage />
+            </RequireRole>
+          }
+        />
+        <Route path={routes.settings} element={<SettingsPage />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

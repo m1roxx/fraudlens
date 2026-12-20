@@ -18,7 +18,8 @@
     "main": "Main navigation",
     "account": "Account menu",
     "users": "Users",
-    "analyses": "Analysis"
+    "analyses": "Analysis",
+    "corpus": "Corpus"
   },
   "auth": {
     "title": "Sign in",
@@ -264,5 +265,71 @@
       "size": "The file is larger than {{max}} MB.",
       "empty": "The file is empty."
     }
+  },
+  "corpus": {
+    "title": "Corpus",
+    "description": "Every utterance of the synthetic text corpus with the risk the baseline model gives the call up to that point. Use it to proofread the texts and to see where the model goes wrong.",
+    "synthetic": "All dialogues are synthetic, and the risk comes from a simple text baseline (TF-IDF). These numbers are not results of the thesis.",
+    "search": "Search in the utterances or by call id",
+    "keyOnly": "Key phrases only",
+    "filterLanguage": "Language",
+    "allLanguages": "All languages",
+    "filterDomain": "Caller",
+    "allDomains": "All callers",
+    "filterOutcome": "Model decision",
+    "allOutcomes": "All decisions",
+    "threshold": "Alarm threshold",
+    "rowCount": "{{shown}} of {{total}} utterances",
+    "columns": {
+      "position": "Call",
+      "text": "Utterance",
+      "call": "Type of call",
+      "risk": "Risk",
+      "change": "Change",
+      "outcome": "Decision"
+    },
+    "turn": "turn {{value}}",
+    "domain": {
+      "bank": "Bank",
+      "police": "Police",
+      "operator": "Mobile operator",
+      "government": "Government service",
+      "delivery": "Delivery",
+      "medical": "Clinic",
+      "commerce": "Shop or service",
+      "personal": "Friend or relative",
+      "other": "Other"
+    },
+    "outcome": {
+      "caught": "Fraud caught",
+      "missed": "Fraud missed",
+      "false_alarm": "False alarm",
+      "clear": "Correctly passed"
+    },
+    "metric": {
+      "f1": "F1",
+      "precision": "Precision",
+      "recall": "Recall",
+      "falseAlarmRate": "False alarms",
+      "hardFalseAlarmRate": "False alarms on similar calls"
+    },
+    "metricHint": {
+      "f1": "On whole calls",
+      "precision": "Flagged calls that are fraud",
+      "recall": "Fraud calls that are flagged",
+      "falseAlarmRate": "Share of all legitimate calls",
+      "hardFalseAlarmRate": "Legitimate calls from banks, police, operators and the state"
+    },
+    "early": {
+      "title": "Early detection",
+      "description": "Quality when the model has heard only the first utterances of every call",
+      "axis": "Utterances heard",
+      "tooltip": "First {{value}} utterances"
+    },
+    "dialogue": "Call {{id}}",
+    "emptyTitle": "No utterances match the filters",
+    "emptyHint": "Change the search text or reset the filters.",
+    "noCorpus": "The server has no corpus",
+    "noCorpusHint": "Set FRAUDLENS_CORPUS_FILE for the backend."
   }
 }
