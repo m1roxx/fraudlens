@@ -17,3 +17,4 @@ backend/var
 backend/.env
 .mypy_cache
 .import_linter_cache
+perf/results/*.html

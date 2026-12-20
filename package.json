@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "perf": "node perf/run.mjs",
     "gen:api": "openapi-typescript api/openapi.yaml -o src/shared/api/schema.d.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
@@ -51,8 +52,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0",
+    "lighthouse": "^13.9.1",
     "msw": "^3.0.10",
     "openapi-typescript": "^7.13.0",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.75.0",
