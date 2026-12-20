@@ -26,6 +26,8 @@ const OUTCOME_STYLES: Record<Outcome, string> = {
 
 interface TurnTableRowProps {
   row: TurnRow;
+  /** Place in the table, from 0. */
+  index: number;
   /** Decision of the model on the call, and whether the risk of this utterance is above the threshold. */
   outcome: Outcome;
   alarm: boolean;
@@ -37,13 +39,22 @@ interface TurnTableRowProps {
  * Gets the consequences of the threshold, not the threshold itself: a step of the slider
  * then renders only the rows whose decision or alarm has changed.
  */
-export const TurnTableRow = memo(function TurnTableRow({ row, outcome, alarm, selected, onSelect }: TurnTableRowProps) {
+export const TurnTableRow = memo(function TurnTableRow({
+  row,
+  index,
+  outcome,
+  alarm,
+  selected,
+  onSelect,
+}: TurnTableRowProps) {
   const { t, i18n } = useTranslation();
   const { dialogue, turn } = row;
 
   return (
     <div
       role="row"
+      // The header is row 1.
+      aria-rowindex={index + 2}
       tabIndex={0}
       aria-selected={selected}
       onClick={() => onSelect(row)}
