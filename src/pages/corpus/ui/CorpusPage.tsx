@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getErrorMessage, type CorpusDialogue } from '@/shared/api';
@@ -21,9 +21,13 @@ import {
 } from '../lib/rows';
 import { CorpusToolbar } from './CorpusToolbar';
 import { DialoguePanel } from './DialoguePanel';
-import { EarlyDetectionChart } from './EarlyDetectionChart';
 import { MetricsCards } from './MetricsCards';
 import { TurnsTable } from './TurnsTable';
+
+// The chart library is the largest part of the page: the table does not wait for it.
+const EarlyDetectionChart = lazy(() =>
+  import('./EarlyDetectionChart').then((module) => ({ default: module.EarlyDetectionChart })),
+);
 
 /** One array for all renders without data, so that the memoised values stay the same. */
 const NO_DIALOGUES: CorpusDialogue[] = [];
@@ -85,7 +89,10 @@ export function CorpusPage() {
               <CardDescription>{t('corpus.early.description')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <EarlyDetectionChart points={early} />
+              {/* As high as the chart, so that the table below does not jump. */}
+              <Suspense fallback={<div className="h-56" />}>
+                <EarlyDetectionChart points={early} />
+              </Suspense>
             </CardContent>
           </Card>
           <div className={selected ? 'grid items-start gap-4 *:min-w-0 xl:grid-cols-[minmax(0,1fr)_24rem]' : undefined}>

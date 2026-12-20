@@ -17,7 +17,23 @@ export default defineConfig(({ mode }) => ({
       '@mocks': fileURLToPath(new URL('./mocks', import.meta.url)),
     },
   },
-  build: mode === 'profiling' ? { rolldownOptions: { output: { keepNames: true } } } : undefined,
+  build: {
+    rolldownOptions: {
+      output: {
+        keepNames: mode === 'profiling',
+        codeSplitting: {
+          // The libraries every page needs. They change rarely, so a new version of
+          // the app does not make the browser download them again.
+          groups: [
+            {
+              name: 'vendor',
+              test: /node_modules\/(react|react-dom|scheduler|react-router|react-redux|redux|@reduxjs\/toolkit|immer|reselect|i18next|react-i18next|sonner)\//,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     // With VITE_API_MOCK=false the requests go to the backend from `backend/` (see its README).
     proxy: { '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8000' },
