@@ -45,6 +45,7 @@ async def container(tmp_path_factory: pytest.TempPathFactory) -> AsyncIterator[C
         secret_key="test-secret-key-that-is-long-enough-for-hs256",
         storage_dir=tmp_path_factory.mktemp("audio"),
         max_upload_mb=1,
+        corpus_file=Path(__file__).parents[3] / "data" / "corpus.json",
         _env_file=None,  # type: ignore[call-arg]
     )
     container = build_container(settings, queue=InlineQueue())

@@ -328,6 +328,15 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       return json(buildSummary(db, Date.now()));
     }),
 
+    // The file is large, so it is a separate chunk that is loaded with the first request.
+    http.get(api('/corpus'), async ({ request }) => {
+      if (!authenticate(request)) return unauthorized();
+      const failure = await simulateNetwork();
+      if (failure) return failure;
+      const { default: body } = await import('../data/corpus.json?raw');
+      return new HttpResponse(body, { headers: { 'Content-Type': 'application/json' } });
+    }),
+
     http.get(api('/experiments'), async ({ request }) => {
       if (!authenticate(request)) return unauthorized();
       const failure = await simulateNetwork();

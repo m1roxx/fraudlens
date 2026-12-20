@@ -185,6 +185,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/corpus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The whole text corpus in one answer, about 2 MB. It is a fixed research data set: the client filters and sorts it, and recomputes the metrics for any threshold. */
+        get: operations["getCorpus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/experiments": {
         parameters: {
             query?: never;
@@ -380,6 +397,38 @@ export interface components {
             windowSec: number;
             f1: number;
             delaySec: number;
+        };
+        /**
+         * @description Who the caller is or claims to be.
+         * @enum {string}
+         */
+        CorpusDomain: "bank" | "police" | "operator" | "government" | "delivery" | "medical" | "commerce" | "personal" | "other";
+        CorpusTurn: {
+            /** @enum {string} */
+            speaker: "caller" | "callee";
+            text: string;
+            /** @description The utterance carries a fraud cue (annotation). */
+            key: boolean;
+            /** @description Fraud probability of the call from its beginning up to and including this utterance, from a model that has not seen the scenario of the call. */
+            risk: number;
+        };
+        CorpusDialogue: {
+            id: string;
+            /** @enum {string} */
+            origin: "generated" | "translated";
+            language: components["schemas"]["CallLanguage"];
+            label: components["schemas"]["Verdict"];
+            domain: components["schemas"]["CorpusDomain"];
+            /** @description Script type inside the domain. */
+            scenario: string;
+            /** @description A legitimate call from an institution that fraudsters imitate. */
+            hardNegative: boolean;
+            turns: components["schemas"]["CorpusTurn"][];
+        };
+        Corpus: {
+            /** @description The model behind the risk values. */
+            model: string;
+            dialogues: components["schemas"]["CorpusDialogue"][];
         };
         ExperimentsReport: {
             /** @description True while the numbers are placeholders and not experimental results. */
@@ -742,6 +791,27 @@ export interface operations {
                     "application/json": components["schemas"]["AnalyticsSummary"];
                 };
             };
+        };
+    };
+    getCorpus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Labelled dialogues with the risk after every utterance */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Corpus"];
+                };
+            };
+            401: components["responses"]["Error"];
         };
     };
     getExperiments: {

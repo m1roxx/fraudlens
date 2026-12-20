@@ -3,6 +3,7 @@ export const routes = {
   dashboard: '/dashboard',
   calls: '/calls',
   analyses: '/analyses',
+  corpus: '/corpus',
   experiments: '/experiments',
   notifications: '/notifications',
   users: '/users',

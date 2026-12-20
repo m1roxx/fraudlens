@@ -141,6 +141,15 @@ async def test_summary_adds_up(analyst: AsyncClient) -> None:
     assert sum(item["count"] for item in summary["languages"]) == 30
 
 
+async def test_corpus_matches_the_contract_and_needs_a_token(analyst: AsyncClient) -> None:
+    corpus = (await analyst.get("/corpus")).json()
+    assert_matches("Corpus", corpus)
+    assert sum(len(dialogue["turns"]) for dialogue in corpus["dialogues"]) > 2000
+
+    del analyst.headers["Authorization"]
+    assert_error(await analyst.get("/corpus"), 401, "unauthorized")
+
+
 async def test_experiments_are_marked_as_placeholders(analyst: AsyncClient) -> None:
     report = (await analyst.get("/experiments")).json()
     assert_matches("ExperimentsReport", report)

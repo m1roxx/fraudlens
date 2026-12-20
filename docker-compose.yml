@@ -13,8 +13,10 @@ x-backend: &backend
     FRAUDLENS_REDIS_URL: redis://redis:6379/0
     FRAUDLENS_SECRET_KEY: ${FRAUDLENS_SECRET_KEY:-local-development-key-change-me-0123456789}
     FRAUDLENS_ANALYZER: ${FRAUDLENS_ANALYZER:-stub}
+    FRAUDLENS_CORPUS_FILE: /data/corpus/corpus.json
   volumes:
     - audio:/data/audio
+    - ./data:/data/corpus:ro
 
 services:
   db:

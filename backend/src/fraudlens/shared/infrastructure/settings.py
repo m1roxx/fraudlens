@@ -24,5 +24,7 @@ class Settings(BaseSettings):
     analyzer: str = "stub"
     # A JSON file with the real results replaces the placeholders of the Experiments page.
     experiments_file: Path | None = None
+    # The exported text corpus for the Corpus page, `data/corpus.json` of the repository.
+    corpus_file: Path | None = None
 
     cors_origins: list[str] = []

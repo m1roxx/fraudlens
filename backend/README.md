@@ -71,6 +71,7 @@ src/fraudlens/
     notifications/        the inbox; reacts to events of the other modules
     analytics/            dashboard aggregates (a read model)
     experiments/          model comparison report
+    corpus/               the text corpus with the risk after every utterance (read-only file)
       domain/             entities, rules and ports - plain Python
       application/        use cases and event handlers
       infrastructure/     tables, SQL repositories, adapters
@@ -142,6 +143,7 @@ Environment variables (or `backend/.env`); see [`.env.example`](.env.example).
 | `FRAUDLENS_MAX_UPLOAD_MB` | `50` | Upload limit |
 | `FRAUDLENS_ANALYZER` | `stub` | Which analyser the worker uses |
 | `FRAUDLENS_EXPERIMENTS_FILE` | none | JSON with real experiment results |
+| `FRAUDLENS_CORPUS_FILE` | none | JSON of the Corpus page, [`data/corpus.json`](../data/README.md); without it the page is empty |
 | `FRAUDLENS_CORS_ORIGINS` | `[]` | Origins allowed to call the API from a browser |
 
 ## Known limits

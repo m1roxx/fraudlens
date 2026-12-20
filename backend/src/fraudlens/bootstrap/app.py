@@ -14,6 +14,9 @@ from fraudlens.modules.analytics.infrastructure.statistics import SqlCallStatist
 from fraudlens.modules.calls.api.router import build_router as calls_router
 from fraudlens.modules.calls.application.queries import GetCall, GetCallAudio, ListCalls
 from fraudlens.modules.calls.application.review_call import ReviewCall
+from fraudlens.modules.corpus.api.router import build_router as corpus_router
+from fraudlens.modules.corpus.application.get_corpus import GetCorpus
+from fraudlens.modules.corpus.infrastructure.sources import EmptyCorpus, JsonFileCorpus
 from fraudlens.modules.experiments.api.router import build_router as experiments_router
 from fraudlens.modules.experiments.application.get_experiments import GetExperiments
 from fraudlens.modules.experiments.infrastructure.sources import JsonFileExperiments, PlaceholderExperiments
@@ -61,6 +64,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         if c.settings.experiments_file
         else PlaceholderExperiments()
     )
+    corpus = JsonFileCorpus(c.settings.corpus_file) if c.settings.corpus_file else EmptyCorpus()
     routers = [
         identity_router(
             login=Login(c.uow, c.hasher, c.tokens),
@@ -87,6 +91,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             get_analysis=GetAnalysis(c.uow),
         ),
         analytics_router(get_summary=GetSummary(SqlCallStatistics(c.session_factory))),
+        corpus_router(get_corpus=GetCorpus(corpus)),
         experiments_router(get_experiments=GetExperiments(experiments)),
         notifications_router(list_notifications=ListNotifications(c.uow), mark_all_read=MarkAllRead(c.uow)),
     ]

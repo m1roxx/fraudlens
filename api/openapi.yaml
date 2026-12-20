@@ -21,6 +21,7 @@ tags:
   - name: calls
   - name: analyses
   - name: analytics
+  - name: corpus
   - name: experiments
   - name: notifications
 
@@ -258,6 +259,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnalyticsSummary' }
+
+  /corpus:
+    get:
+      tags: [corpus]
+      operationId: getCorpus
+      description: >
+        The whole text corpus in one answer, about 2 MB. It is a fixed research data set:
+        the client filters and sorts it, and recomputes the metrics for any threshold.
+      responses:
+        '200':
+          description: Labelled dialogues with the risk after every utterance
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Corpus' }
+        '401': { $ref: '#/components/responses/Error' }
 
   /experiments:
     get:
@@ -524,6 +540,52 @@ components:
         windowSec: { type: number }
         f1: { type: number }
         delaySec: { type: number }
+
+    CorpusDomain:
+      type: string
+      enum: [bank, police, operator, government, delivery, medical, commerce, personal, other]
+      description: Who the caller is or claims to be.
+
+    CorpusTurn:
+      type: object
+      required: [speaker, text, key, risk]
+      properties:
+        speaker: { type: string, enum: [caller, callee] }
+        text: { type: string }
+        key: { type: boolean, description: The utterance carries a fraud cue (annotation). }
+        risk:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: >
+            Fraud probability of the call from its beginning up to and including this utterance,
+            from a model that has not seen the scenario of the call.
+
+    CorpusDialogue:
+      type: object
+      required: [id, origin, language, label, domain, scenario, hardNegative, turns]
+      properties:
+        id: { type: string }
+        origin: { type: string, enum: [generated, translated] }
+        language: { $ref: '#/components/schemas/CallLanguage' }
+        label: { $ref: '#/components/schemas/Verdict' }
+        domain: { $ref: '#/components/schemas/CorpusDomain' }
+        scenario: { type: string, description: Script type inside the domain. }
+        hardNegative:
+          type: boolean
+          description: A legitimate call from an institution that fraudsters imitate.
+        turns:
+          type: array
+          items: { $ref: '#/components/schemas/CorpusTurn' }
+
+    Corpus:
+      type: object
+      required: [model, dialogues]
+      properties:
+        model: { type: string, description: The model behind the risk values. }
+        dialogues:
+          type: array
+          items: { $ref: '#/components/schemas/CorpusDialogue' }
 
     ExperimentsReport:
       type: object

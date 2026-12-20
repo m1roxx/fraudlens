@@ -84,6 +84,7 @@ containers = [
     "fraudlens.modules.notifications",
     "fraudlens.modules.analytics",
     "fraudlens.modules.experiments",
+    "fraudlens.modules.corpus",
 ]
 
 [[tool.importlinter.contracts]]
@@ -96,6 +97,7 @@ modules = [
     "fraudlens.modules.notifications",
     "fraudlens.modules.analytics",
     "fraudlens.modules.experiments",
+    "fraudlens.modules.corpus",
 ]
 ignore_imports = ["fraudlens.modules.** -> fraudlens.modules.*.events"]
 
