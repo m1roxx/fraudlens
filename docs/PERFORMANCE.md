@@ -28,6 +28,7 @@ it and measures it in Chrome 159 on Apple M2, Node.js v26.11.0, 5 runs, median.
   and a fresh browser profile on every run.
 - The data come from the mock API without artificial delay, the same in every version.
 
+The report of the assignment and the profiler screenshots: [`assignment-2/`](assignment-2/).
 Raw numbers: [`perf/results/`](../perf/results/). The Lighthouse reports are written next to them.
 
 ## Initial against optimised
@@ -38,7 +39,7 @@ Raw numbers: [`perf/results/`](../perf/results/). The Lighthouse reports are wri
 | DOM elements on the page | 113 471 | 527 | -99.5% |
 | JS heap after loading, MB | 59.3 | 12.4 | -79% |
 | Response to typing in the search, ms | 312 | ≤ 16 | ≥ -95% |
-| Response to a step of the threshold slider, ms | 320 | 24 | -92% |
+| Response to a step of the threshold slider, ms | 320 | 24 | -93% |
 | Response to sorting by risk, ms | 1 240 | 56 | -95% |
 | Response to opening a call, ms | 856 | 56 | -93% |
 | React render time, threshold (5 steps), ms | 1 294 | 30 | -98% |
@@ -92,6 +93,10 @@ Raw numbers: [`perf/results/`](../perf/results/). The Lighthouse reports are wri
 - **`React.memo` and `useCallback` cut the work of React** (5 threshold steps: 43,530 row renders to 507;
   sorting: 975 to 8 ms), but the response stayed 0.6–0.9 s, because the browser still lays out every row
   of the table.
+- **A part of the "React time" of a sort is the browser's layout.** The chart rendered on every sort, and
+  Recharts reads the length of its line (`getTotalLength()`) while rendering, which forces the layout of
+  the whole table: about 600 of the 975 ms. `React.memo` on the chart moves this layout out of React, but
+  the browser still does it, so the response stays 936 ms until the rows leave the DOM.
 - **`useMemo` with cached formatters halved the work of React** on the threshold (1,294 to 650 ms), but
   the response improved less (320 to 200 ms, sorting 1,240 to 1,136 ms): every row was still rendered.
 - With virtualisation, memoisation matters again: without it a step of the threshold renders every

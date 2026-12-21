@@ -53,7 +53,7 @@ async function audit(url, path, signedIn) {
     }, signedIn);
     const run = await lighthouse(
       `${url}${path}`,
-      { port, onlyCategories: ['performance'], disableStorageReset: true, logLevel: 'error' },
+      { port, output: 'html', onlyCategories: ['performance'], disableStorageReset: true, logLevel: 'error' },
       config,
     );
     const { audits, categories } = run.lhr;
