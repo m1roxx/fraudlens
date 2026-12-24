@@ -7,8 +7,8 @@ from fraudlens.shared.api.schemas import ApiModel
 
 class ScoresOut(ApiModel):
     text: float
-    audio: float
-    spoof: float
+    audio: float | None
+    spoof: float | None
     fused: float
 
 
@@ -17,7 +17,7 @@ class CallSummaryOut(ApiModel):
     started_at: datetime
     duration_sec: int
     language: CallLanguage
-    scenario: Scenario
+    scenario: Scenario | None
     scores: ScoresOut
     predicted: Verdict
     detection_delay_sec: float | None
@@ -26,9 +26,10 @@ class CallSummaryOut(ApiModel):
 
 class TranscriptSegmentOut(ApiModel):
     offset_sec: float
-    speaker: Speaker
+    speaker: Speaker | None
     text: str
     flagged: bool
+    risk: float | None
 
 
 class CallDetailOut(CallSummaryOut):

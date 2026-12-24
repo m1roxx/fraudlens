@@ -19,14 +19,18 @@ class AnalysisStatus(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class AnalysisResult:
-    """What an analyser returns for one recording."""
+    """What an analyser returns for one recording.
+
+    An analyser never makes up what it has no model for: it returns None, and
+    ``fused_score`` rests on the other scores.
+    """
 
     duration_sec: int
     language: str
-    scenario: str
+    scenario: str | None
     text_score: float
-    audio_score: float
-    spoof_score: float
+    audio_score: float | None
+    spoof_score: float | None
     fused_score: float
     detection_delay_sec: float | None
     transcript: tuple[Segment, ...]
@@ -61,11 +65,13 @@ class Analysis(Aggregate):
     def is_finished(self) -> bool:
         return self.status in (AnalysisStatus.DONE, AnalysisStatus.FAILED)
 
-    def start(self) -> None:
+    def start(self, analyzer: str) -> None:
         # A job taken again after a crash of the worker is already `processing`.
         if self.is_finished:
             raise Conflict("The analysis is already finished.")
         self.status = AnalysisStatus.PROCESSING
+        # The worker has settings of its own. A result of the stub must never be shown as a real one.
+        self.analyzer = analyzer
 
     def complete(self, result: AnalysisResult, *, now: datetime) -> None:
         if self.status is not AnalysisStatus.PROCESSING:

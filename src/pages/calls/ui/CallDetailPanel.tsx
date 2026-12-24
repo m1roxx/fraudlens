@@ -75,7 +75,7 @@ export function CallDetailPanel({ callId, onClose }: { callId: string; onClose: 
               </div>
               <div>
                 <dt className="text-muted-foreground">{t('calls.detail.scenario')}</dt>
-                <dd className="font-medium">{t(`call.scenario.${call.scenario}`)}</dd>
+                <dd className="font-medium">{t(`call.scenario.${call.scenario ?? 'unknown'}`)}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{t('calls.detail.alertAfter')}</dt>
@@ -98,6 +98,12 @@ export function CallDetailPanel({ callId, onClose }: { callId: string; onClose: 
             <Separator />
             <section className="grid gap-3">
               <h3 className="text-sm font-medium">{t('calls.detail.transcript')}</h3>
+              {call.transcript.some((segment) => segment.risk !== null) && (
+                <p className="text-xs text-muted-foreground">{t('calls.detail.riskNote')}</p>
+              )}
+              {call.transcript.every((segment) => segment.speaker === null) && (
+                <p className="text-xs text-muted-foreground">{t('calls.detail.oneChannel')}</p>
+              )}
               {call.hasRecording && (
                 <RecordingPlayer
                   key={call.id}

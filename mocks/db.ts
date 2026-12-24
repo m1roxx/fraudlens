@@ -196,6 +196,7 @@ function createCalls(count: number, now: number): StoredCall[] {
       speaker,
       text: line,
       flagged: flagged ?? false,
+      risk: null,
     }));
     const lastOffset = transcript.at(-1)?.offsetSec ?? 0;
     const reviewed = random() < 0.35;
@@ -222,7 +223,32 @@ function createCalls(count: number, now: number): StoredCall[] {
       groundTruth,
     });
   }
-  return calls.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  return calls;
+}
+
+/** What the analyser `text` returns: no scenario, no scores without a model, a risk after every utterance. */
+function createTextOnlyCall(now: number): StoredCall {
+  const lines: [offsetSec: number, risk: number, ...Line][] = [
+    [1.2, 0.45, 'caller', 'Вас приветствует оператор сотовой связи. Срок действия вашей SIM-карты истекает сегодня.'],
+    [7.9, 0.47, 'callee', 'Я не знал об этом.'],
+    [10.6, 0.85, 'caller', 'Для продления назовите код, который придёт вам в сообщении.'],
+    [17.8, 0.87, 'callee', 'Сейчас посмотрю.'],
+  ];
+  return {
+    id: 'C-1120',
+    startedAt: new Date(now - DAY_MS).toISOString(),
+    durationSec: 27,
+    language: 'ru',
+    scenario: null,
+    scores: { text: 0.87, audio: null, spoof: null, fused: 0.87 },
+    predicted: 'fraud',
+    detectionDelaySec: 16.4,
+    reviewStatus: 'pending',
+    reviewedBy: null,
+    hasRecording: false,
+    transcript: lines.map(([offsetSec, risk, speaker, text]) => ({ offsetSec, speaker, text, flagged: false, risk })),
+    groundTruth: 'fraud',
+  };
 }
 
 export function createDb(now: number = Date.now()): MockDb {
@@ -261,7 +287,7 @@ export function createDb(now: number = Date.now()): MockDb {
         role: 'analyst',
       },
     ],
-    calls: createCalls(120, now),
+    calls: [...createCalls(120, now), createTextOnlyCall(now)].sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
     analyses: [],
     notifications: [
       {

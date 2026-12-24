@@ -86,11 +86,11 @@ def test_a_finished_analysis_cannot_change_again() -> None:
     analysis = Analysis(
         id="a-1", file_name="c.wav", audio_key="k.wav", requested_by="u-1", analyzer="stub", created_at=NOW
     )
-    analysis.start()
+    analysis.start("stub")
     analysis.fail("broken", now=NOW)
 
     assert analysis.status is AnalysisStatus.FAILED
     with pytest.raises(Conflict):
-        analysis.start()
+        analysis.start("stub")
     with pytest.raises(Conflict):
         analysis.fail("again", now=NOW)

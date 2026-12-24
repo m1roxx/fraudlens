@@ -7,7 +7,11 @@ from arq import cron, func
 from arq.connections import RedisSettings
 
 from fraudlens.bootstrap.container import Container, build_container
-from fraudlens.modules.analyses.application.process_analysis import ProcessAnalysis, RequeueUnfinished
+from fraudlens.modules.analyses.application.process_analysis import (
+    TIME_LIMIT_SEC,
+    ProcessAnalysis,
+    RequeueUnfinished,
+)
 from fraudlens.modules.analyses.infrastructure.arq_queue import PROCESS_ANALYSIS, ArqJobQueue
 from fraudlens.shared.infrastructure.settings import Settings
 
@@ -30,12 +34,14 @@ async def requeue_unfinished(ctx: dict[str, Any]) -> None:
 
 async def startup(ctx: dict[str, Any]) -> None:
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
-    ctx["container"] = build_container(settings, queue=ArqJobQueue(redis_settings, pool=ctx["redis"]))
+    ctx["container"] = c = build_container(settings, queue=ArqJobQueue(redis_settings, pool=ctx["redis"]))
+    await c.analyzer.load()
     await requeue_unfinished(ctx)
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
-    await ctx["container"].close()
+    if "container" in ctx:  # missing after a failed start, whose error must stay the last one
+        await ctx["container"].close()
 
 
 class WorkerSettings:
@@ -46,5 +52,7 @@ class WorkerSettings:
     cron_jobs: ClassVar = [cron(requeue_unfinished, second=0)]
     on_startup = startup
     on_shutdown = shutdown
-    job_timeout = 15 * 60
-    max_jobs = 2
+    # A little longer than the limit that ends an analysis with a message to the user.
+    job_timeout = TIME_LIMIT_SEC + 60
+    # One recording at a time: the models take most of the memory of a computer.
+    max_jobs = 1

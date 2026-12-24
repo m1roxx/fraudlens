@@ -21,7 +21,13 @@ class Settings(BaseSettings):
     storage_dir: Path = Path("var/audio")
     max_upload_mb: int = 50
 
+    # `stub` returns a scripted result; `text` recognises the speech and scores the transcript.
     analyzer: str = "stub"
+    # Only for the worker with the analyser `text`: the folder of the speech model, the file of the
+    # text model, and where the speech model runs: mps (Apple), cuda, cpu or auto.
+    speech_model: Path | None = None
+    text_model: Path | None = None
+    speech_device: str = "auto"
     # A JSON file with the real results replaces the placeholders of the Experiments page.
     experiments_file: Path | None = None
     # The exported text corpus for the Corpus page, `data/corpus.json` of the repository.

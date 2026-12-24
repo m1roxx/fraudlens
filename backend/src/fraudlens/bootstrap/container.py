@@ -4,8 +4,10 @@ Adding a module means registering its repositories and event handlers here
 and mounting its router in ``app.py``.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
 from arq.connections import RedisSettings
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -16,6 +18,7 @@ from fraudlens.modules.analyses.domain.ports import AnalysisRepository, Analyzer
 from fraudlens.modules.analyses.events import AnalysisCompleted, AnalysisFailed
 from fraudlens.modules.analyses.infrastructure.arq_queue import ArqJobQueue
 from fraudlens.modules.analyses.infrastructure.repositories import SqlAnalysisRepository
+from fraudlens.modules.analyses.infrastructure.speech_text.analyzer import SpeechTextAnalyzer
 from fraudlens.modules.analyses.infrastructure.stub_analyzer import StubAnalyzer
 from fraudlens.modules.calls.application.register_analysed_call import register_analysed_call
 from fraudlens.modules.calls.domain.ports import CallRepository
@@ -35,8 +38,25 @@ from fraudlens.shared.infrastructure.settings import Settings
 from fraudlens.shared.infrastructure.storage import LocalAudioStorage
 from fraudlens.shared.infrastructure.uow import RepositoryRegistry, SqlAlchemyUnitOfWork
 
-# The analysers that FRAUDLENS_ANALYZER can select. The models of the thesis are added here.
-ANALYZERS: dict[str, type[Analyzer]] = {"stub": StubAnalyzer}
+if TYPE_CHECKING:
+    from fraudlens.modules.analyses.infrastructure.speech_text.pipeline import Pipeline
+
+
+def _speech_text(settings: Settings) -> Analyzer:
+    def load() -> "Pipeline":
+        # Imported by the worker only: the API runs without the packages of the `speech` extra.
+        from fraudlens.modules.analyses.infrastructure.speech_text.pipeline import load_pipeline
+
+        return load_pipeline(settings.speech_model, settings.text_model, settings.speech_device)
+
+    return SpeechTextAnalyzer(load)
+
+
+# The analysers that FRAUDLENS_ANALYZER can select. The next models of the thesis are added here.
+ANALYZERS: dict[str, Callable[[Settings], Analyzer]] = {
+    "stub": lambda _: StubAnalyzer(),
+    "text": _speech_text,
+}
 
 
 def build_event_bus() -> EventBus:
@@ -95,6 +115,6 @@ def build_container(settings: Settings | None = None, *, queue: JobQueue | None 
         storage=LocalAudioStorage(settings.storage_dir),
         hasher=Argon2PasswordHasher(),
         tokens=JwtTokenService(settings.secret_key, timedelta(minutes=settings.token_ttl_minutes)),
-        analyzer=ANALYZERS[settings.analyzer](),
+        analyzer=ANALYZERS[settings.analyzer](settings),
         queue=queue or ArqJobQueue(RedisSettings.from_dsn(settings.redis_url)),
     )

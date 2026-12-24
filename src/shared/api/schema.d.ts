@@ -298,15 +298,15 @@ export interface components {
         Verdict: "fraud" | "legit";
         /** @enum {string} */
         ReviewStatus: "pending" | "confirmed_fraud" | "confirmed_legit";
-        /** @description Fraud probabilities in [0, 1] per modality and after fusion. */
+        /** @description Fraud risk in [0, 1] per modality and after fusion; a call is predicted to be fraud when `fused` is at least 0.5. A score is null when the analyser has no model for that modality: `fused` then rests on the other scores only. The values rank calls and are compared with 0.5; they are not calibrated probabilities. */
         ModalityScores: {
             /** @description Transcript classifier. */
             text: number;
-            /** @description Acoustic classifier. */
-            audio: number;
-            /** @description Synthetic-speech detector. */
-            spoof: number;
-            /** @description Multimodal fusion. */
+            /** @description Acoustic classifier; null without a model. */
+            audio: number | null;
+            /** @description Synthetic-speech detector; null without a model. */
+            spoof: number | null;
+            /** @description The final risk. Equal to `text` when there is no other model. */
             fused: number;
         };
         CallSummary: {
@@ -315,20 +315,27 @@ export interface components {
             startedAt: string;
             durationSec: number;
             language: components["schemas"]["CallLanguage"];
-            scenario: components["schemas"]["Scenario"];
+            /** @description Null when the analyser does not determine the scenario. */
+            scenario: components["schemas"]["Scenario"] | null;
             scores: components["schemas"]["ModalityScores"];
             predicted: components["schemas"]["Verdict"];
-            /** @description Seconds from the start of the call to the alert; null if no alert was raised. */
+            /** @description Seconds from the start of the call to the alert, in call time (without the time the analysis takes); null if no alert was raised. */
             detectionDelaySec: number | null;
             reviewStatus: components["schemas"]["ReviewStatus"];
         };
         TranscriptSegment: {
+            /** @description Start of the utterance in seconds from the start of the call. */
             offsetSec: number;
-            /** @enum {string} */
-            speaker: "caller" | "callee";
+            /**
+             * @description Null when both sides share one channel and cannot be told apart.
+             * @enum {string|null}
+             */
+            speaker: "caller" | "callee" | null;
             text: string;
-            /** @description The segment contains a key fraud phrase. */
+            /** @description The segment contains a key fraud phrase. Always false for an analyser that does not look for such phrases. */
             flagged: boolean;
+            /** @description Fraud risk of the call from its beginning up to and including this utterance; null when the analyser does not calculate it. */
+            risk: number | null;
         };
         CallDetail: components["schemas"]["CallSummary"] & {
             /** @description Whether `GET /calls/{callId}/audio` has a recording to play. */
@@ -351,7 +358,7 @@ export interface components {
             id: string;
             fileName: string;
             status: components["schemas"]["AnalysisStatus"];
-            /** @description Which analyser handles the job. `stub` is a placeholder that returns a scripted synthetic result and does not listen to the recording. */
+            /** @description Which analyser handles the job. `text` recognises the speech and estimates the risk from the transcript alone. `stub` is a placeholder that returns a scripted synthetic result and does not listen to the recording. */
             analyzer: string;
             /** Format: date-time */
             createdAt: string;

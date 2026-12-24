@@ -1,5 +1,6 @@
 """In-memory adapters: the use cases run on them without PostgreSQL, Redis or files."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from copy import deepcopy
 from pathlib import Path
@@ -164,12 +165,17 @@ class FakeStorage:
 
 
 class FakeAnalyzer:
-    name = "fake"
+    def __init__(
+        self, result: AnalysisResult | Exception, *, name: str = "fake", takes_sec: float = 0
+    ) -> None:
+        self.name = name
+        self._result, self._takes_sec = result, takes_sec
 
-    def __init__(self, result: AnalysisResult | Exception) -> None:
-        self._result = result
+    async def load(self) -> None:
+        pass
 
     async def analyze(self, audio: Path, *, language_hint: str | None) -> AnalysisResult:
+        await asyncio.sleep(self._takes_sec)
         if isinstance(self._result, Exception):
             raise self._result
         return self._result

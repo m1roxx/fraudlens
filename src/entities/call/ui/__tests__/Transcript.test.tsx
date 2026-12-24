@@ -7,9 +7,9 @@ import { i18n } from '@/shared/i18n';
 import { findActiveSegment, Transcript } from '../Transcript';
 
 const SEGMENTS: TranscriptSegment[] = [
-  { offsetSec: 2, speaker: 'caller', text: 'First', flagged: true },
-  { offsetSec: 8, speaker: 'callee', text: 'Second', flagged: false },
-  { offsetSec: 15, speaker: 'caller', text: 'Third', flagged: false },
+  { offsetSec: 2, speaker: 'caller', text: 'First', flagged: true, risk: null },
+  { offsetSec: 8, speaker: 'callee', text: 'Second', flagged: false, risk: null },
+  { offsetSec: 15, speaker: 'caller', text: 'Third', flagged: false, risk: null },
 ];
 
 describe('findActiveSegment', () => {
@@ -40,5 +40,22 @@ describe('Transcript', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Play from 0:15' }));
     expect(onSeek).toHaveBeenCalledWith(15);
+  });
+
+  it('shows the risk after every segment and where the alert was raised', () => {
+    const risks = [0.2, 0.61, 0.8];
+    render(<Transcript segments={SEGMENTS.map((segment, index) => ({ ...segment, risk: risks[index] ?? null }))} />);
+
+    expect(screen.getByText('First').closest('li')).toHaveTextContent('Low · 0.20');
+    expect(screen.getByText('Third').closest('li')).toHaveTextContent('High · 0.80');
+    // One alert per call: at the first segment above the threshold.
+    expect(screen.getAllByText('alert')).toHaveLength(1);
+    expect(screen.getByText('Second').closest('li')).toHaveTextContent('alert');
+  });
+
+  it('names no speaker when the sides are not told apart, and no risk without one', () => {
+    render(<Transcript segments={SEGMENTS.map((segment) => ({ ...segment, speaker: null }))} />);
+    expect(screen.queryByText('Caller')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Low|Medium|High|alert/)).not.toBeInTheDocument();
   });
 });

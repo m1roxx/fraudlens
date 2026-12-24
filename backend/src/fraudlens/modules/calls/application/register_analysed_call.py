@@ -20,14 +20,20 @@ async def register_analysed_call(event: AnalysisCompleted, uow: UnitOfWork) -> N
         started_at=event.completed_at,
         duration_sec=event.duration_sec,
         language=CallLanguage(event.language),
-        scenario=Scenario(event.scenario),
+        scenario=Scenario(event.scenario) if event.scenario else None,
         scores=Scores(
             text=event.text_score, audio=event.audio_score, spoof=event.spoof_score, fused=event.fused_score
         ),
         detection_delay_sec=event.detection_delay_sec,
         transcript=tuple(
-            TranscriptSegment(offset_sec=offset, speaker=Speaker(speaker), text=text, flagged=flagged)
-            for offset, speaker, text, flagged in event.transcript
+            TranscriptSegment(
+                offset_sec=segment.offset_sec,
+                speaker=Speaker(segment.speaker) if segment.speaker else None,
+                text=segment.text,
+                flagged=segment.flagged,
+                risk=segment.risk,
+            )
+            for segment in event.transcript
         ),
         uploaded_by=event.requested_by,
         audio_key=event.audio_key,

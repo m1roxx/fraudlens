@@ -9,6 +9,7 @@ from fraudlens.modules.analyses.application.process_analysis import ProcessAnaly
 from fraudlens.modules.analyses.application.queries import GetAnalysis
 from fraudlens.modules.analyses.application.submit_analysis import SubmitAnalysis
 from fraudlens.modules.analyses.domain.analysis import AnalysisResult, AnalysisStatus
+from fraudlens.modules.analyses.events import Segment
 from fraudlens.modules.calls.application.review_call import ReviewCall
 from fraudlens.modules.calls.domain.call import ReviewStatus, Verdict
 from fraudlens.modules.notifications.domain.notification import NotificationKind
@@ -29,7 +30,10 @@ FRAUD = AnalysisResult(
     spoof_score=0.1,
     fused_score=0.86,
     detection_delay_sec=11.0,
-    transcript=((2.0, "caller", "Назовите код из SMS.", True), (8.0, "callee", "Какой код?", False)),
+    transcript=(
+        Segment(offset_sec=2.0, speaker="caller", text="Назовите код из SMS.", flagged=True),
+        Segment(offset_sec=8.0, speaker="callee", text="Какой код?"),
+    ),
 )
 
 
@@ -105,6 +109,54 @@ async def test_a_crashing_analyser_fails_the_job_and_tells_the_user() -> None:
     assert analysis.error == "The recording could not be analysed."
     assert fakes.store.calls == {}
     assert [n.kind for n in fakes.store.notifications] == [NotificationKind.ERROR]
+
+
+async def test_an_analysis_above_the_time_limit_fails_instead_of_running_again() -> None:
+    fakes = Fakes()
+    analysis_id = await submit(fakes)
+    slow = FakeAnalyzer(FRAUD, takes_sec=5)
+
+    await ProcessAnalysis(fakes.uow, fakes.storage, slow, time_limit_sec=0.01)(analysis_id)
+
+    analysis = fakes.store.analyses[analysis_id]
+    assert analysis.status is AnalysisStatus.FAILED
+    assert analysis.error == "The analysis took too long."
+
+
+async def test_the_analyser_that_did_the_work_is_named() -> None:
+    """The settings of the API and of the worker may differ; a scripted result must not look real."""
+    fakes = Fakes()
+    analysis_id = await submit(fakes)
+
+    await ProcessAnalysis(fakes.uow, fakes.storage, FakeAnalyzer(FRAUD, name="other"))(analysis_id)
+
+    assert fakes.store.analyses[analysis_id].analyzer == "other"
+    assert fakes.store.calls["C-1000"].analyzer == "other"
+
+
+async def test_scores_without_a_model_stay_empty() -> None:
+    fakes = Fakes()
+    analysis_id = await submit(fakes)
+    text_only = replace(
+        FRAUD,
+        scenario=None,
+        audio_score=None,
+        spoof_score=None,
+        fused_score=0.9,
+        transcript=(Segment(offset_sec=2.0, speaker=None, text="Назовите код из SMS.", risk=0.9),),
+    )
+
+    await ProcessAnalysis(fakes.uow, fakes.storage, FakeAnalyzer(text_only))(analysis_id)
+
+    call = fakes.store.calls["C-1000"]
+    assert call.predicted is Verdict.FRAUD and call.scenario is None
+    assert (call.scores.text, call.scores.audio, call.scores.spoof, call.scores.fused) == (
+        0.9,
+        None,
+        None,
+        0.9,
+    )
+    assert call.transcript[0].speaker is None and call.transcript[0].risk == 0.9
 
 
 async def test_a_result_the_calls_module_rejects_rolls_everything_back() -> None:

@@ -21,7 +21,14 @@ class Analyzer(Protocol):
 
     name: str
 
-    async def analyze(self, audio: Path, *, language_hint: str | None) -> AnalysisResult: ...
+    async def load(self) -> None:
+        """Loads the models. The worker calls it once at start, so a wrong setting stops
+        the worker and does not wait for the first recording."""
+        ...
+
+    async def analyze(self, audio: Path, *, language_hint: str | None) -> AnalysisResult:
+        """Raises a DomainError when the recording itself is the reason; its text is shown to the user."""
+        ...
 
 
 class JobQueue(Protocol):

@@ -13,6 +13,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { PageHeader } from '@/shared/ui/page-header';
 import { EmptyState, ErrorState, LoadingState } from '@/shared/ui/query-state';
 
+/** The analysers whose results need an explanation. */
+const EXPLAINED = ['stub', 'text'] as const;
+
 /** Container: the upload form and the user's analyses, refreshed while any of them is still running. */
 export function AnalysesPage() {
   const { t, i18n } = useTranslation();
@@ -22,13 +25,13 @@ export function AnalysesPage() {
     <>
       <PageHeader title={t('analyses.title')} description={t('analyses.description')} />
       <div className="grid gap-4">
-        {jobs?.some((job) => job.analyzer === 'stub') && (
-          <Alert>
+        {EXPLAINED.filter((name) => jobs?.some((job) => job.analyzer === name)).map((name) => (
+          <Alert key={name}>
             <FlaskIcon weight="duotone" />
-            <AlertTitle>{t('analyses.stubTitle')}</AlertTitle>
-            <AlertDescription>{t('analyses.stubBody')}</AlertDescription>
+            <AlertTitle>{t(`analyses.${name}Title`)}</AlertTitle>
+            <AlertDescription>{t(`analyses.${name}Body`)}</AlertDescription>
           </Alert>
-        )}
+        ))}
         <Card>
           <CardHeader>
             <CardTitle>{t('analyses.uploadTitle')}</CardTitle>
@@ -61,6 +64,9 @@ export function AnalysesPage() {
                       <p className="truncate font-medium">{job.fileName}</p>
                       <p className="text-sm text-muted-foreground">
                         {formatDateTime(job.createdAt, i18n.language)}
+                        {EXPLAINED.filter((name) => name === job.analyzer).map(
+                          (name) => ` · ${t(`analyses.analyzer.${name}`)}`,
+                        )}
                         {job.status === 'failed' && job.error && (
                           <span className="text-destructive"> · {job.error}</span>
                         )}

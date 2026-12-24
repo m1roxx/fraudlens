@@ -19,6 +19,9 @@ class StubAnalyzer:
 
     name = "stub"
 
+    async def load(self) -> None:
+        pass
+
     async def analyze(self, audio: Path, *, language_hint: str | None) -> AnalysisResult:
         return await asyncio.to_thread(self._analyze, audio, language_hint)
 

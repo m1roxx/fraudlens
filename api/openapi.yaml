@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FraudLens API
-  version: 0.3.0
+  version: 0.4.0
   description: >
     Contract between the FraudLens frontend and the call-analysis service.
     The frontend generates its types from this file (`pnpm gen:api`), the
@@ -395,13 +395,30 @@ components:
 
     ModalityScores:
       type: object
-      description: Fraud probabilities in [0, 1] per modality and after fusion.
+      description: >
+        Fraud risk in [0, 1] per modality and after fusion; a call is predicted
+        to be fraud when `fused` is at least 0.5. A score is null when the
+        analyser has no model for that modality: `fused` then rests on the
+        other scores only. The values rank calls and are compared with 0.5;
+        they are not calibrated probabilities.
       required: [text, audio, spoof, fused]
       properties:
-        text: { type: number, description: Transcript classifier. }
-        audio: { type: number, description: Acoustic classifier. }
-        spoof: { type: number, description: Synthetic-speech detector. }
-        fused: { type: number, description: Multimodal fusion. }
+        text: { type: number, minimum: 0, maximum: 1, description: Transcript classifier. }
+        audio:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+          description: Acoustic classifier; null without a model.
+        spoof:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+          description: Synthetic-speech detector; null without a model.
+        fused:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: The final risk. Equal to `text` when there is no other model.
 
     CallSummary:
       type: object
@@ -412,22 +429,42 @@ components:
         startedAt: { type: string, format: date-time }
         durationSec: { type: integer }
         language: { $ref: '#/components/schemas/CallLanguage' }
-        scenario: { $ref: '#/components/schemas/Scenario' }
+        scenario:
+          description: Null when the analyser does not determine the scenario.
+          anyOf:
+            - $ref: '#/components/schemas/Scenario'
+            - type: 'null'
         scores: { $ref: '#/components/schemas/ModalityScores' }
         predicted: { $ref: '#/components/schemas/Verdict' }
         detectionDelaySec:
           type: [number, 'null']
-          description: Seconds from the start of the call to the alert; null if no alert was raised.
+          description: >
+            Seconds from the start of the call to the alert, in call time (without
+            the time the analysis takes); null if no alert was raised.
         reviewStatus: { $ref: '#/components/schemas/ReviewStatus' }
 
     TranscriptSegment:
       type: object
-      required: [offsetSec, speaker, text, flagged]
+      required: [offsetSec, speaker, text, flagged, risk]
       properties:
-        offsetSec: { type: number }
-        speaker: { type: string, enum: [caller, callee] }
+        offsetSec: { type: number, description: Start of the utterance in seconds from the start of the call. }
+        speaker:
+          type: [string, 'null']
+          enum: [caller, callee, null]
+          description: Null when both sides share one channel and cannot be told apart.
         text: { type: string }
-        flagged: { type: boolean, description: The segment contains a key fraud phrase. }
+        flagged:
+          type: boolean
+          description: >
+            The segment contains a key fraud phrase. Always false for an analyser
+            that does not look for such phrases.
+        risk:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+          description: >
+            Fraud risk of the call from its beginning up to and including this
+            utterance; null when the analyser does not calculate it.
 
     CallDetail:
       allOf:
@@ -474,8 +511,10 @@ components:
         analyzer:
           type: string
           description: >
-            Which analyser handles the job. `stub` is a placeholder that returns
-            a scripted synthetic result and does not listen to the recording.
+            Which analyser handles the job. `text` recognises the speech and
+            estimates the risk from the transcript alone. `stub` is a placeholder
+            that returns a scripted synthetic result and does not listen to the
+            recording.
         createdAt: { type: string, format: date-time }
         finishedAt: { type: [string, 'null'], format: date-time }
         callId:

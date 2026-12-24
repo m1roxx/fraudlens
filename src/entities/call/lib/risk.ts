@@ -1,8 +1,11 @@
 export type RiskLevel = 'low' | 'medium' | 'high';
 
-/** Buckets a fraud probability for display. The alert threshold of the model is 0.5. */
+/** From this risk on the model raises the alert. */
+export const ALERT_THRESHOLD = 0.5;
+
+/** Buckets a fraud risk for display. */
 export function getRiskLevel(score: number): RiskLevel {
   if (score >= 0.75) return 'high';
-  if (score >= 0.5) return 'medium';
+  if (score >= ALERT_THRESHOLD) return 'medium';
   return 'low';
 }

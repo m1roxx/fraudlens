@@ -82,6 +82,7 @@ export function UploadRecordingForm() {
         <span className="text-sm text-muted-foreground">
           {t('upload.formats', { formats: AUDIO_EXTENSIONS.join(', '), max: MAX_RECORDING_MB })}
         </span>
+        <span className="text-sm text-muted-foreground">{t('upload.channels')}</span>
         <input
           ref={input}
           type="file"

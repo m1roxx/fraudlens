@@ -46,7 +46,7 @@ export function CallsTable({ calls, selectedId, onSelect }: CallsTableProps) {
             <TableCell className="font-medium tabular-nums">{call.id}</TableCell>
             <TableCell className="text-muted-foreground">{formatDateTime(call.startedAt, i18n.language)}</TableCell>
             <TableCell className="hidden lg:table-cell">{t(`call.language.${call.language}`)}</TableCell>
-            <TableCell>{t(`call.scenario.${call.scenario}`)}</TableCell>
+            <TableCell>{t(`call.scenario.${call.scenario ?? 'unknown'}`)}</TableCell>
             <TableCell>
               <RiskBadge score={call.scores.fused} />
             </TableCell>

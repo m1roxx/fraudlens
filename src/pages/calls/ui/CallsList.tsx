@@ -29,7 +29,9 @@ export function CallsList({ calls, onSelect }: CallsListProps) {
               {formatDateTime(call.startedAt, i18n.language)} · {t(`call.language.${call.language}`)}
             </span>
             <span className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm">{call.scenario === 'none' ? '' : t(`call.scenario.${call.scenario}`)}</span>
+              <span className="text-sm">
+                {call.scenario && call.scenario !== 'none' ? t(`call.scenario.${call.scenario}`) : ''}
+              </span>
               <ReviewStatusBadge status={call.reviewStatus} />
             </span>
           </button>

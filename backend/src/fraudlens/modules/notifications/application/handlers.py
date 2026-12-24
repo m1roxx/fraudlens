@@ -25,7 +25,7 @@ async def notify_analysis_finished(event: CallRegistered, uow: UnitOfWork) -> No
         NotificationKind.WARNING if fraud else NotificationKind.SUCCESS,
         "Analysis finished",
         f"Call {event.call_id}: {'fraud suspected' if fraud else 'no fraud detected'}, "
-        f"fused score {event.fused_score:.2f}.",
+        f"risk {event.fused_score:.2f}.",
     )
 
 

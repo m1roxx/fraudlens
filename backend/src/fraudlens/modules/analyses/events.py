@@ -5,8 +5,19 @@ from datetime import datetime
 
 from fraudlens.shared.domain.events import Event
 
-# (offset in seconds, speaker, text, contains a key fraud phrase)
-type Segment = tuple[float, str, str, bool]
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Segment:
+    """One utterance of the transcript."""
+
+    offset_sec: float
+    # None: both sides of the call share one channel and cannot be told apart.
+    speaker: str | None
+    text: str
+    # The utterance contains a key fraud phrase.
+    flagged: bool = False
+    # Fraud risk of the call up to and including this utterance; None if it is not calculated.
+    risk: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -18,10 +29,10 @@ class AnalysisCompleted(Event):
     completed_at: datetime
     duration_sec: int
     language: str
-    scenario: str
+    scenario: str | None
     text_score: float
-    audio_score: float
-    spoof_score: float
+    audio_score: float | None
+    spoof_score: float | None
     fused_score: float
     detection_delay_sec: float | None
     transcript: tuple[Segment, ...]

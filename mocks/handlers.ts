@@ -80,7 +80,7 @@ function buildSummary(db: MockDb, now: number): AnalyticsSummary {
   for (const call of calls) {
     const day = byDate.get(call.startedAt.slice(0, 10));
     if (day) day[call.predicted] += 1;
-    if (call.scenario !== 'none') scenarios.set(call.scenario, (scenarios.get(call.scenario) ?? 0) + 1);
+    if (call.scenario && call.scenario !== 'none') scenarios.set(call.scenario, (scenarios.get(call.scenario) ?? 0) + 1);
     languages.set(call.language, (languages.get(call.language) ?? 0) + 1);
   }
 

@@ -13,28 +13,41 @@ const FILL: Record<RiskLevel, string> = {
   low: 'bg-emerald-500',
 };
 
-/** Fraud probability of every modality and of the fused model, as labelled bars. */
+/** Fraud risk of every modality and the final one, as labelled bars. A score without a model is null. */
 export function ScoreBreakdown({ scores }: { scores: ModalityScores }) {
   const { t } = useTranslation();
+  const textOnly = scores.audio === null && scores.spoof === null;
   return (
-    <dl className="grid gap-2">
-      {ORDER.map((key) => {
-        const value = scores[key];
-        return (
-          <div key={key} className="grid grid-cols-[minmax(0,9rem)_minmax(3rem,1fr)_2.5rem] items-center gap-3 text-sm">
-            <dt className={cn('text-muted-foreground', key === 'fused' && 'font-medium text-foreground')}>
-              {t(`call.modality.${key}`)}
-            </dt>
-            <dd className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className={cn('h-full rounded-full', FILL[getRiskLevel(value)])}
-                style={{ width: `${value * 100}%` }}
-              />
-            </dd>
-            <dd className="text-right tabular-nums">{value.toFixed(2)}</dd>
-          </div>
-        );
-      })}
-    </dl>
+    <div className="grid gap-3">
+      <dl className="grid gap-2">
+        {ORDER.map((key) => {
+          const value = scores[key];
+          return (
+            <div
+              key={key}
+              className="grid grid-cols-[minmax(0,9rem)_minmax(3rem,1fr)_2.5rem] items-center gap-3 text-sm"
+            >
+              <dt className={cn('text-muted-foreground', key === 'fused' && 'font-medium text-foreground')}>
+                {t(key === 'fused' && textOnly ? 'call.modality.fusedTextOnly' : `call.modality.${key}`)}
+              </dt>
+              {value === null ? (
+                <dd className="col-span-2 text-muted-foreground">{t('call.noModel')}</dd>
+              ) : (
+                <>
+                  <dd className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={cn('h-full rounded-full', FILL[getRiskLevel(value)])}
+                      style={{ width: `${value * 100}%` }}
+                    />
+                  </dd>
+                  <dd className="text-right tabular-nums">{value.toFixed(2)}</dd>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </dl>
+      {textOnly && <p className="text-xs text-muted-foreground">{t('call.textOnlyNote')}</p>}
+    </div>
   );
 }

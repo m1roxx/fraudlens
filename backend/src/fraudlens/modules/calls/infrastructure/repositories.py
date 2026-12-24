@@ -27,7 +27,7 @@ def _to_call(row: Any, transcript: list[TranscriptSegment]) -> Call:
         started_at=row.started_at,
         duration_sec=row.duration_sec,
         language=CallLanguage(row.language),
-        scenario=Scenario(row.scenario),
+        scenario=Scenario(row.scenario) if row.scenario else None,
         scores=Scores(
             text=row.score_text, audio=row.score_audio, spoof=row.score_spoof, fused=row.score_fused
         ),
@@ -50,7 +50,7 @@ def _to_row(call: Call) -> dict[str, Any]:
         "started_at": call.started_at,
         "duration_sec": call.duration_sec,
         "language": call.language.value,
-        "scenario": call.scenario.value,
+        "scenario": call.scenario.value if call.scenario else None,
         "score_text": call.scores.text,
         "score_audio": call.scores.audio,
         "score_spoof": call.scores.spoof,
@@ -95,9 +95,10 @@ class SqlCallRepository:
                         "call_id": call.id,
                         "position": position,
                         "offset_sec": segment.offset_sec,
-                        "speaker": segment.speaker.value,
+                        "speaker": segment.speaker.value if segment.speaker else None,
                         "text": segment.text,
                         "flagged": segment.flagged,
+                        "risk": segment.risk,
                     }
                     for position, segment in enumerate(call.transcript)
                 ],
@@ -155,9 +156,10 @@ class SqlCallRepository:
             result[row.call_id].append(
                 TranscriptSegment(
                     offset_sec=row.offset_sec,
-                    speaker=Speaker(row.speaker),
+                    speaker=Speaker(row.speaker) if row.speaker else None,
                     text=row.text,
                     flagged=row.flagged,
+                    risk=row.risk,
                 )
             )
         return result

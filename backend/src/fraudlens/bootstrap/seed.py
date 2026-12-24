@@ -81,7 +81,7 @@ async def seed(container: Container, *, now: datetime | None = None, calls: int 
                     started_at=now - timedelta(days=rng.uniform(0, CORPUS_DAYS - 1)),
                     duration_sec=result.duration_sec,
                     language=CallLanguage(result.language),
-                    scenario=Scenario(result.scenario),
+                    scenario=Scenario(result.scenario) if result.scenario else None,
                     scores=Scores(
                         text=result.text_score,
                         audio=result.audio_score,
@@ -91,9 +91,13 @@ async def seed(container: Container, *, now: datetime | None = None, calls: int 
                     detection_delay_sec=result.detection_delay_sec,
                     transcript=tuple(
                         TranscriptSegment(
-                            offset_sec=offset, speaker=Speaker(speaker), text=text, flagged=flagged
+                            offset_sec=segment.offset_sec,
+                            speaker=Speaker(segment.speaker) if segment.speaker else None,
+                            text=segment.text,
+                            flagged=segment.flagged,
+                            risk=segment.risk,
                         )
-                        for offset, speaker, text, flagged in result.transcript
+                        for segment in result.transcript
                     ),
                     review_status=status if reviewed else ReviewStatus.PENDING,
                     reviewed_by=researcher if reviewed else None,

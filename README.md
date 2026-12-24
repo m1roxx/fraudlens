@@ -1,16 +1,18 @@
 # FraudLens
 
-A research console for telephone-fraud detection: it shows analysed calls with the fraud probability of
-every modality (transcript, acoustics, synthetic speech) and of the fused model, lets an analyst review a
-call, and compares models. The frontend is built for the master's thesis *"Development of a Multimodal
+A research console for telephone-fraud detection: it shows analysed calls with the fraud risk of every
+modality (transcript, acoustics, synthetic speech) and the final one, lets an analyst review a call, and
+compares models. The frontend is built for the master's thesis *"Development of a Multimodal
 Method for Telephone Fraud Detection Based on Speech and Text Analysis"* and is structured with
 **Feature-Sliced Design** so that new screens (corpus annotation, live call analysis) are added without
 touching the existing ones.
 
 By default the frontend runs on a mock API in the browser. The repository also has the real backend in
-[`backend/`](backend/) (FastAPI, PostgreSQL, Redis, a worker). In both, the corpus is synthetic, the
-analyser of uploaded recordings is a stub, and the numbers on the Experiments page are placeholders, not
-experimental results.
+[`backend/`](backend/) (FastAPI, PostgreSQL, Redis, a worker). In both, the corpus is synthetic and the
+numbers on the Experiments page are placeholders, not experimental results. The analyser of uploaded
+recordings is a stub by default. The backend can also recognise the speech and estimate the risk from the
+transcript; there is no acoustic model and no detector of synthetic speech yet, and the text model is a demo
+trained on synthetic dialogues.
 
 | What | Where |
 |---|---|
@@ -19,6 +21,7 @@ experimental results.
 | API contract | [api/openapi.yaml](api/openapi.yaml) |
 | Mock backend | [mocks/](mocks/) |
 | Backend: how to run it and its architecture | [backend/README.md](backend/README.md) |
+| Speech recognition and text risk: method, limits, speed | [docs/SPEECH_PIPELINE.md](docs/SPEECH_PIPELINE.md) |
 | Performance of the Corpus page, before and after (Assignment 2) | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 | Text corpus of the Corpus page | [data/](data/README.md) |
 
@@ -93,8 +96,8 @@ mock the login form is not pre-filled: sign in with one of the demo accounts abo
   back in the list and reported.
 - **Audio analysis.** On the *Analysis* page upload a recording (wav, mp3, ogg, opus, flac, m4a, webm). The
   job is polled while it runs; when it is done the page links to the new call, and the calls list, the
-  dashboard and the inbox refresh. The analyser is a placeholder in both the mock and the backend, and the
-  page says so.
+  dashboard and the inbox refresh. The analyser is a placeholder in the mock and, by default, in the backend,
+  and the page says so. The call `C-1120` of the mock shows how a call looks when only its text is analysed.
 - **Recording and transcript.** A call that came from an upload has a player above its transcript. Click the
   time of a phrase to listen from it; the phrase being played is outlined. Calls of the synthetic corpus
   have no recording.

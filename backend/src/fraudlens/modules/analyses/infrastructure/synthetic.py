@@ -168,8 +168,8 @@ def synthesize(
     else:
         duration_sec = scripted_duration
 
-    transcript: tuple[Segment, ...] = tuple(
-        (offset, speaker, line, flagged)
+    transcript = tuple(
+        Segment(offset_sec=offset, speaker=speaker, text=line, flagged=flagged)
         for offset, (speaker, line, flagged) in zip(offsets, template.lines, strict=True)
     )
     delay = round(rng.uniform(min(6.0, offsets[-1]), max(8.0, offsets[-1])), 2) if fused >= 0.5 else None

@@ -24,10 +24,11 @@ calls = Table(
     Column("started_at", DateTime(timezone=True), nullable=False),
     Column("duration_sec", Integer, nullable=False),
     Column("language", String(10), nullable=False, index=True),
-    Column("scenario", String(20), nullable=False),
+    # Empty when the analyser had no model for it.
+    Column("scenario", String(20)),
     Column("score_text", Float, nullable=False),
-    Column("score_audio", Float, nullable=False),
-    Column("score_spoof", Float, nullable=False),
+    Column("score_audio", Float),
+    Column("score_spoof", Float),
     Column("score_fused", Float, nullable=False),
     Column("predicted", String(10), nullable=False),
     Column("detection_delay_sec", Float),
@@ -47,9 +48,10 @@ transcript_segments = Table(
     Column("call_id", String(20), ForeignKey("calls.id", ondelete="CASCADE"), primary_key=True),
     Column("position", Integer, primary_key=True),
     Column("offset_sec", Float, nullable=False),
-    Column("speaker", String(10), nullable=False),
+    Column("speaker", String(10)),
     Column("text", Text, nullable=False),
     Column("flagged", Boolean, nullable=False),
+    Column("risk", Float),
 )
 
 Index("ix_calls_started_at_id", calls.c.started_at.desc(), calls.c.id)

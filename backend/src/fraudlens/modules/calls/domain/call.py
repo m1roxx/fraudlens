@@ -41,20 +41,23 @@ class Speaker(StrEnum):
     CALLEE = "callee"
 
 
+def _check_unit_interval(what: str, value: float | None) -> None:
+    if value is not None and not 0.0 <= value <= 1.0:
+        raise Invalid(f"{what} must be between 0 and 1, got {value}.")
+
+
 @dataclass(frozen=True, slots=True)
 class Scores:
-    """Fraud probabilities per modality and after fusion."""
+    """Fraud risk per modality and after fusion. None: there was no model for that modality."""
 
     text: float
-    audio: float
-    spoof: float
+    audio: float | None
+    spoof: float | None
     fused: float
 
     def __post_init__(self) -> None:
         for name in ("text", "audio", "spoof", "fused"):
-            value = getattr(self, name)
-            if not 0.0 <= value <= 1.0:
-                raise Invalid(f"The {name} score must be between 0 and 1, got {value}.")
+            _check_unit_interval(f"The {name} score", getattr(self, name))
 
     @property
     def verdict(self) -> Verdict:
@@ -64,9 +67,15 @@ class Scores:
 @dataclass(frozen=True, slots=True)
 class TranscriptSegment:
     offset_sec: float
-    speaker: Speaker
+    # None: both sides of the call share one channel and cannot be told apart.
+    speaker: Speaker | None
     text: str
     flagged: bool = False
+    # Fraud risk of the call up to and including this utterance; None if it was not calculated.
+    risk: float | None = None
+
+    def __post_init__(self) -> None:
+        _check_unit_interval("The risk of an utterance", self.risk)
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +90,8 @@ class Call(Aggregate):
     started_at: datetime
     duration_sec: int
     language: CallLanguage
-    scenario: Scenario
+    # None: the analyser does not determine the scenario.
+    scenario: Scenario | None
     scores: Scores
     detection_delay_sec: float | None
     transcript: tuple[TranscriptSegment, ...] = ()

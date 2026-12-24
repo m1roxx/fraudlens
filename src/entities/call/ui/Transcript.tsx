@@ -5,6 +5,9 @@ import type { TranscriptSegment } from '@/shared/api';
 import { formatDuration } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/utils';
 
+import { ALERT_THRESHOLD } from '../lib/risk';
+import { RiskBadge } from './RiskBadge';
+
 interface TranscriptProps {
   segments: TranscriptSegment[];
   /** Position of the playback in seconds; the segment being spoken is marked. */
@@ -19,10 +22,14 @@ export function findActiveSegment(segments: TranscriptSegment[], currentSec: num
   return segments.findLastIndex((segment) => segment.offsetSec <= currentSec);
 }
 
-/** The transcript of a call. Segments with a key fraud phrase are highlighted. */
+/**
+ * The transcript of a call. Segments with a key fraud phrase are highlighted. If the analyser
+ * calculates the risk after every segment, it is shown, and the first one above the threshold is the alert.
+ */
 export function Transcript({ segments, currentSec, onSeek }: TranscriptProps) {
   const { t } = useTranslation();
   const active = findActiveSegment(segments, currentSec);
+  const alert = segments.findIndex(({ risk }) => risk !== null && risk >= ALERT_THRESHOLD);
   return (
     <ol className="grid gap-2">
       {segments.map((segment, index) => {
@@ -37,7 +44,7 @@ export function Transcript({ segments, currentSec, onSeek }: TranscriptProps) {
               index === active && 'ring-2 ring-ring',
             )}
           >
-            <div className="mb-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="mb-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {onSeek ? (
                 <button
                   type="button"
@@ -51,8 +58,10 @@ export function Transcript({ segments, currentSec, onSeek }: TranscriptProps) {
               ) : (
                 <span className="tabular-nums">{time}</span>
               )}
-              <span>{t(`call.speaker.${segment.speaker}`)}</span>
+              {segment.speaker && <span>{t(`call.speaker.${segment.speaker}`)}</span>}
               {segment.flagged && <span className="font-medium text-destructive">{t('call.keyPhrase')}</span>}
+              {index === alert && <span className="font-medium text-destructive">{t('call.alert')}</span>}
+              {segment.risk !== null && <RiskBadge score={segment.risk} className="ml-auto" />}
             </div>
             <p>{segment.text}</p>
           </li>

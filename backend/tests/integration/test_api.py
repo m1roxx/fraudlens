@@ -4,6 +4,10 @@ import wave
 from httpx import AsyncClient
 
 from fraudlens.bootstrap.container import Container
+from fraudlens.modules.analyses.application.process_analysis import ProcessAnalysis
+from fraudlens.modules.analyses.domain.analysis import AnalysisResult
+from fraudlens.modules.analyses.events import Segment
+from tests.fakes import FakeAnalyzer
 from tests.integration.conftest import assert_error, assert_matches, run_worker, sign_in
 
 
@@ -207,6 +211,45 @@ async def test_upload_analysis_call_and_notification(analyst: AsyncClient, seede
     assert (await analyst.get("/analyses")).json() == []
     await sign_in(analyst, "admin@fraudlens.dev")
     assert (await analyst.get(f"/analyses/{job['id']}")).status_code == 200
+
+
+async def test_scores_without_a_model_are_null_in_the_api(analyst: AsyncClient, seeded: Container) -> None:
+    text_only = AnalysisResult(
+        duration_sec=12,
+        language="ru",
+        scenario=None,
+        text_score=0.9,
+        audio_score=None,
+        spoof_score=None,
+        fused_score=0.9,
+        detection_delay_sec=9.1,
+        transcript=(
+            Segment(offset_sec=1.2, speaker=None, text="Здравствуйте.", risk=0.2),
+            Segment(offset_sec=4.5, speaker=None, text="Назовите код из SMS.", risk=0.9),
+        ),
+    )
+    before = (await analyst.get("/analytics/summary")).json()
+    job = (await analyst.post("/analyses", files={"file": ("call.wav", wav(), "audio/wav")})).json()
+    await ProcessAnalysis(seeded.uow, seeded.storage, FakeAnalyzer(text_only, name="text"))(job["id"])
+
+    assert (await analyst.get(f"/analyses/{job['id']}")).json()["analyzer"] == "text"
+    call = (await analyst.get("/calls/C-1030")).json()
+    assert_matches("CallDetail", call)
+    assert call["scores"] == {"text": 0.9, "audio": None, "spoof": None, "fused": 0.9}
+    assert call["scenario"] is None and call["predicted"] == "fraud" and call["detectionDelaySec"] == 9.1
+    assert [(s["offsetSec"], s["speaker"], s["risk"]) for s in call["transcript"]] == [
+        (1.2, None, 0.2),
+        (4.5, None, 0.9),
+    ]
+
+    # The list and the dashboard work with such calls too; an unknown scenario is not counted.
+    calls = (await analyst.get("/calls")).json()
+    assert_matches("CallPage", calls)
+    assert calls["items"][0]["scenario"] is None
+    summary = (await analyst.get("/analytics/summary")).json()
+    assert_matches("AnalyticsSummary", summary)
+    assert summary["fraudDetected"] == before["fraudDetected"] + 1
+    assert summary["scenarios"] == before["scenarios"]
 
 
 async def test_upload_limits(analyst: AsyncClient, seeded: Container) -> None:
