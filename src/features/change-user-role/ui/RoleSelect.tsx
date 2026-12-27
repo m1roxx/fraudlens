@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 import { useChangeUserRoleMutation } from '../api/changeUserRoleApi';
 
-const ROLES: Role[] = ['analyst', 'admin'];
+const ROLES: Role[] = ['analyst', 'manager', 'admin'];
 
 /** Changes the role of one user. The result is reported by the app listeners. */
 export function RoleSelect({ user, disabled }: { user: User; disabled?: boolean }) {

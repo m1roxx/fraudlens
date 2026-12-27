@@ -1,12 +1,13 @@
 import { combineSlices, configureStore, type UnknownAction } from '@reduxjs/toolkit';
 
+import { assignmentsSlice } from '@/entities/assignment';
 import { notificationsSlice } from '@/entities/notification';
 import { loggedOut, sessionSlice } from '@/entities/session';
 import { baseApi, sessionExpired } from '@/shared/api';
 
 import { createAppListeners } from './listeners';
 
-const combinedReducer = combineSlices(baseApi, sessionSlice, notificationsSlice);
+const combinedReducer = combineSlices(baseApi, sessionSlice, notificationsSlice, assignmentsSlice);
 
 export type RootState = ReturnType<typeof combinedReducer>;
 

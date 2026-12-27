@@ -12,6 +12,7 @@ from random import Random
 from fraudlens.bootstrap.container import Container, build_container
 from fraudlens.modules.analyses.infrastructure.synthetic import synthesize
 from fraudlens.modules.calls.domain.call import (
+    Assignee,
     Call,
     CallLanguage,
     Reviewer,
@@ -37,6 +38,7 @@ DEMO_PASSWORD = "demo1234"  # noqa: S105 - the public password of the demo accou
 DEMO_USERS = (
     ("researcher@fraudlens.dev", "Demo Researcher", "Astana IT University", Role.ANALYST),
     ("admin@fraudlens.dev", "Demo Administrator", "Astana IT University", Role.ADMIN),
+    ("manager@fraudlens.dev", "Demo Research Lead", "Astana IT University", Role.MANAGER),
     ("annotator@fraudlens.dev", "Aigerim Annotator", "Astana IT University", Role.ANALYST),
     ("reviewer@fraudlens.dev", "Daniyar Reviewer", "Partner bank, anti-fraud unit", Role.ANALYST),
 )
@@ -68,9 +70,11 @@ async def seed(container: Container, *, now: datetime | None = None, calls: int 
             await users.add(user)
         researcher = Reviewer(id=created[0].id, name=created[0].name)
 
+        analysts = [Assignee(id=user.id, name=user.name) for user in created if user.role is Role.ANALYST]
+
         rng = Random(2026)  # noqa: S311 - a reproducible corpus, not security
         call_repo = uow.repo(CallRepository)
-        for _ in range(calls):
+        for index in range(calls):
             result, is_fraud = synthesize(rng)
             reviewed = rng.random() < 0.35
             ground_truth = Verdict.FRAUD if is_fraud else Verdict.LEGIT
@@ -101,6 +105,13 @@ async def seed(container: Container, *, now: datetime | None = None, calls: int 
                     ),
                     review_status=status if reviewed else ReviewStatus.PENDING,
                     reviewed_by=researcher if reviewed else None,
+                    # Reviewed calls stay with their reviewer. Of the others every second one waits
+                    # for the manager, and the rest are shared between the analysts.
+                    assignee=analysts[0]
+                    if reviewed
+                    else analysts[index // 2 % len(analysts)]
+                    if index % 2
+                    else None,
                     ground_truth=ground_truth,
                 )
             )

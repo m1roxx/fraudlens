@@ -19,7 +19,8 @@
     "account": "Account menu",
     "users": "Users",
     "analyses": "Analysis",
-    "corpus": "Corpus"
+    "corpus": "Corpus",
+    "assignments": "Assignment"
   },
   "auth": {
     "title": "Sign in",
@@ -31,9 +32,7 @@
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "demoHint": "The mock API is on. Choose a demo account:",
-    "sessionExpired": "The session has expired. Sign in again.",
-    "demoAnalyst": "Analyst",
-    "demoAdmin": "Administrator"
+    "sessionExpired": "The session has expired. Sign in again."
   },
   "profile": {
     "title": "Profile",
@@ -122,7 +121,9 @@
       "transcript": "Transcript",
       "riskNote": "On the right of an utterance is the risk of the call up to that moment. The alert is raised from 0.50.",
       "oneChannel": "Both sides share one channel, so it is not known who is speaking.",
-      "decision": "Your decision"
+      "decision": "Your decision",
+      "assignee": "Assigned to",
+      "nobody": "Nobody"
     }
   },
   "review": {
@@ -219,6 +220,7 @@
   },
   "role": {
     "analyst": "Analyst",
+    "manager": "Research lead",
     "admin": "Administrator"
   },
   "users": {
@@ -232,7 +234,7 @@
   },
   "forbidden": {
     "title": "No access",
-    "body": "This page is for administrators only.",
+    "body": "Your role does not open this page. If you need it, ask an administrator to change your role.",
     "back": "To the dashboard"
   },
   "analysis": {
@@ -345,5 +347,21 @@
     "emptyHint": "Change the search text or reset the filters.",
     "noCorpus": "The server has no corpus",
     "noCorpusHint": "Set FRAUDLENS_CORPUS_FILE for the backend."
+  },
+  "assignments": {
+    "title": "Assignment",
+    "description": "Who reviews which call. An analyst opens only the calls assigned to them and the ones they uploaded.",
+    "queues": "Queues",
+    "unassigned": "Not assigned",
+    "workload": "{{pending}} to review, {{total}} in all",
+    "analystsError": "Could not load the analysts",
+    "assigneeLabel": "Analyst for call {{id}}",
+    "nobody": "Nobody",
+    "queueTitle": "Calls of {{name}}",
+    "unknownAnalyst": "No such analyst",
+    "unknownHint": "The account was removed or its role has changed.",
+    "done": "Call {{id}} is assigned to {{name}}.",
+    "takenBack": "Call {{id}} is not assigned to anyone now.",
+    "failed": "Call {{id}} was not reassigned. Try again."
   }
 }

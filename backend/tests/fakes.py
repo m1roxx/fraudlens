@@ -10,7 +10,7 @@ from fraudlens.bootstrap.container import build_event_bus
 from fraudlens.modules.analyses.domain.analysis import Analysis, AnalysisResult
 from fraudlens.modules.analyses.domain.ports import AnalysisRepository
 from fraudlens.modules.calls.domain.call import Call
-from fraudlens.modules.calls.domain.ports import CallQuery, CallRepository
+from fraudlens.modules.calls.domain.ports import AnalystWorkload, CallQuery, CallRepository
 from fraudlens.modules.identity.domain.ports import UserRepository
 from fraudlens.modules.identity.domain.user import User
 from fraudlens.modules.notifications.domain.notification import Notification, NotificationRepository
@@ -66,7 +66,14 @@ class InMemoryCalls(_Repo):
     update = add
 
     async def search(self, query: CallQuery) -> Page[Call]:
-        items = sorted(self._store.calls.values(), key=lambda call: call.started_at, reverse=True)
+        found = [
+            call
+            for call in self._store.calls.values()
+            if query.open_to_analyst is None
+            or call.uploaded_by == query.open_to_analyst
+            or (call.assignee is not None and call.assignee.id == query.open_to_analyst)
+        ]
+        items = sorted(found, key=lambda call: call.started_at, reverse=True)
         return Page(items=deepcopy(items), total=len(items), page=1, page_size=len(items) or 1)
 
 
@@ -162,6 +169,17 @@ class FakeStorage:
 
     async def delete(self, key: str) -> None:
         self.files.pop(key, None)
+
+
+class FakeAnalysts:
+    def __init__(self, **names: str) -> None:
+        self._names = names
+
+    async def get_name(self, analyst_id: str) -> str | None:
+        return self._names.get(analyst_id)
+
+    async def workloads(self) -> list[AnalystWorkload]:
+        return [AnalystWorkload(id=key, name=name, pending=0, total=0) for key, name in self._names.items()]
 
 
 class FakeAnalyzer:

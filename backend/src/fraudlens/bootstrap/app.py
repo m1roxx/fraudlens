@@ -12,8 +12,10 @@ from fraudlens.modules.analytics.api.router import build_router as analytics_rou
 from fraudlens.modules.analytics.application.get_summary import GetSummary
 from fraudlens.modules.analytics.infrastructure.statistics import SqlCallStatistics
 from fraudlens.modules.calls.api.router import build_router as calls_router
+from fraudlens.modules.calls.application.assign_call import AssignCall, ListAnalysts
 from fraudlens.modules.calls.application.queries import GetCall, GetCallAudio, ListCalls
 from fraudlens.modules.calls.application.review_call import ReviewCall
+from fraudlens.modules.calls.infrastructure.analysts import SqlAnalystDirectory
 from fraudlens.modules.corpus.api.router import build_router as corpus_router
 from fraudlens.modules.corpus.application.get_corpus import GetCorpus
 from fraudlens.modules.corpus.infrastructure.sources import EmptyCorpus, JsonFileCorpus
@@ -42,7 +44,7 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     app = FastAPI(
         title="FraudLens API",
-        version="0.3.0",
+        version="0.5.0",
         lifespan=lifespan,
         docs_url=f"{API_PREFIX}/docs",
         openapi_url=f"{API_PREFIX}/openapi.json",
@@ -65,6 +67,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         else PlaceholderExperiments()
     )
     corpus = JsonFileCorpus(c.settings.corpus_file) if c.settings.corpus_file else EmptyCorpus()
+    analysts = SqlAnalystDirectory(c.session_factory)
     routers = [
         identity_router(
             login=Login(c.uow, c.hasher, c.tokens),
@@ -78,6 +81,8 @@ def create_app(container: Container | None = None) -> FastAPI:
             get_call=GetCall(c.uow),
             get_call_audio=GetCallAudio(c.uow, c.storage),
             review_call=ReviewCall(c.uow),
+            assign_call=AssignCall(c.uow, analysts),
+            list_analysts=ListAnalysts(analysts),
         ),
         analyses_router(
             submit_analysis=SubmitAnalysis(

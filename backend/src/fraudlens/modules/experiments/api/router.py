@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from fraudlens.modules.experiments.application.get_experiments import GetExperiments
 from fraudlens.shared.api.auth import CurrentActor
 from fraudlens.shared.api.schemas import ApiModel
+from fraudlens.shared.domain.actor import Role
 
 
 class ModelResultOut(ApiModel):
@@ -29,7 +30,8 @@ def build_router(*, get_experiments: GetExperiments) -> APIRouter:
     router = APIRouter(tags=["experiments"])
 
     @router.get("/experiments", operation_id="getExperiments")
-    async def get_experiments_(_: CurrentActor) -> ExperimentsOut:
+    async def get_experiments_(actor: CurrentActor) -> ExperimentsOut:
+        actor.require(Role.MANAGER)
         return ExperimentsOut.model_validate(await get_experiments())
 
     return router

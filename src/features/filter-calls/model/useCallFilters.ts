@@ -16,7 +16,8 @@ function oneOf<T extends string>(value: string | null, allowed: T[]): T | undefi
 
 /**
  * Filters of the call list, kept in the URL: a filtered list can be bookmarked
- * and shared, and the browser's Back button undoes a filter.
+ * and shared, and the browser's Back button undoes a filter or a page. The search
+ * text replaces the history entry, or Back would go through every pause in typing.
  */
 export function useCallFilters() {
   const [params, setParams] = useSearchParams();
@@ -32,7 +33,7 @@ export function useCallFilters() {
   );
 
   const setFilters = useCallback(
-    (patch: Partial<CallFilters>) => {
+    (patch: Partial<CallFilters>, { replace = 'q' in patch }: { replace?: boolean } = {}) => {
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -44,7 +45,7 @@ export function useCallFilters() {
           }
           return next;
         },
-        { replace: true },
+        { replace },
       );
     },
     [setParams],

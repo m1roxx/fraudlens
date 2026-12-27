@@ -17,6 +17,15 @@ class CallRegistered(Event):
 
 
 @dataclass(frozen=True, kw_only=True)
+class CallAssigned(Event):
+    """An analyst got a call to review. Not published when a call is taken back."""
+
+    call_id: str
+    assignee_id: str
+    assigned_by: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class CallReviewed(Event):
     call_id: str
     label: str

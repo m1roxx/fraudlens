@@ -6,8 +6,10 @@ import {
   PhoneCallIcon,
   SignOutIcon,
   SquaresFourIcon,
+  UserSwitchIcon,
   UsersThreeIcon,
   WaveformIcon,
+  type Icon,
 } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +17,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 
 import { useLogout } from '@/features/logout';
 import { NotificationBell } from '@/features/notification-inbox';
-import { useGetMeQuery, UserAvatar } from '@/entities/session';
+import { can, useGetMeQuery, UserAvatar, type Permission } from '@/entities/session';
 import { RoleBadge } from '@/entities/user';
 import type { Role } from '@/shared/api';
 import { routes } from '@/shared/config';
@@ -32,19 +34,20 @@ import {
 import { Logo } from '@/shared/ui/logo';
 import { LoadingState } from '@/shared/ui/query-state';
 
-const NAV = [
+const NAV: { to: string; key: Exclude<keyof typeof routes, 'login'>; Icon: Icon; needs?: Permission }[] = [
   { to: routes.dashboard, key: 'dashboard', Icon: SquaresFourIcon },
-  { to: routes.calls, key: 'calls', Icon: PhoneCallIcon },
-  { to: routes.analyses, key: 'analyses', Icon: WaveformIcon },
-  { to: routes.corpus, key: 'corpus', Icon: ChatsTeardropIcon },
-  { to: routes.experiments, key: 'experiments', Icon: FlaskIcon },
+  { to: routes.calls, key: 'calls', Icon: PhoneCallIcon, needs: 'calls.read' },
+  { to: routes.assignments, key: 'assignments', Icon: UserSwitchIcon, needs: 'calls.assign' },
+  { to: routes.analyses, key: 'analyses', Icon: WaveformIcon, needs: 'recordings.analyse' },
+  { to: routes.corpus, key: 'corpus', Icon: ChatsTeardropIcon, needs: 'corpus.read' },
+  { to: routes.experiments, key: 'experiments', Icon: FlaskIcon, needs: 'experiments.read' },
   { to: routes.notifications, key: 'notifications', Icon: BellIcon },
-  { to: routes.users, key: 'users', Icon: UsersThreeIcon, only: 'admin' },
+  { to: routes.users, key: 'users', Icon: UsersThreeIcon, needs: 'users.manage' },
   { to: routes.settings, key: 'settings', Icon: GearSixIcon },
-] as const;
+];
 
 /** The links the role may see. The routes and the server check the role again. */
-const navFor = (role: Role | undefined) => NAV.filter((item) => !('only' in item) || item.only === role);
+const navFor = (role: Role | undefined) => NAV.filter(({ needs }) => !needs || (role && can(role, needs)));
 
 function UserMenu() {
   const { t } = useTranslation();

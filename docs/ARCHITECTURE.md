@@ -21,9 +21,9 @@ All three are ESLint errors (`pnpm lint`), so the structure cannot erode silentl
 | Layer | Responsibility | Slices in this project |
 |---|---|---|
 | `app` | Starts the app and connects everything: store, providers, routes, layout, reactions that involve several slices | — (segments: `model`, `layouts`) |
-| `pages` | One screen each. Owns the data of the screen and composes features and entities | `login`, `dashboard`, `calls`, `analyses`, `experiments`, `notifications`, `users`, `settings`, `forbidden`, `not-found` |
-| `features` | A user action with business value | `login`, `logout`, `edit-profile`, `filter-calls`, `review-call`, `upload-recording`, `change-user-role`, `notification-inbox`, `switch-theme`, `switch-language`, `simulate-api` |
-| `entities` | A business object: its requests, state and basic presentation | `session`, `user`, `call`, `analysis`, `notification` |
+| `pages` | One screen each. Owns the data of the screen and composes features and entities | `login`, `dashboard`, `calls`, `call-detail`, `assignments`, `analyses`, `corpus`, `experiments`, `notifications`, `users`, `settings`, `forbidden`, `not-found` |
+| `features` | A user action with business value | `login`, `logout`, `edit-profile`, `filter-calls`, `review-call`, `assign-call`, `upload-recording`, `change-user-role`, `notification-inbox`, `switch-theme`, `switch-language`, `simulate-api` |
+| `entities` | A business object: its requests, state and basic presentation | `session`, `user`, `call`, `assignment`, `analysis`, `notification` |
 | `shared` | Reusable code without business meaning | — (segments: `api`, `ui`, `lib`, `i18n`, `config`) |
 
 The `widgets` layer of FSD is not used: no block of UI is reused across pages yet, and FSD itself advises
@@ -38,7 +38,8 @@ functional modules map to slices like this:
 |---|---|
 | Authentication, profile and roles | `entities/session`, `entities/user`, `features/login`, `features/logout`, `features/edit-profile`, `features/change-user-role`, `pages/login`, `pages/users`, `pages/forbidden` |
 | Dashboard and analytics | `pages/dashboard` |
-| Call (task) management | `entities/call`, `features/filter-calls`, `features/review-call`, `pages/calls` |
+| Call (task) management | `entities/call`, `features/filter-calls`, `features/review-call`, `pages/calls`, `pages/call-detail` |
+| Assignment of calls to analysts | `entities/assignment`, `features/assign-call`, `pages/assignments` |
 | Analysis of an uploaded recording | `entities/analysis`, `features/upload-recording`, `pages/analyses` |
 | Data visualisation | `pages/experiments`, charts of `pages/dashboard` |
 | Notifications | `entities/notification`, `features/notification-inbox`, `pages/notifications` |
@@ -54,7 +55,7 @@ src/
   app/
     main.tsx                entry point: starts the mock, creates the store, renders
     App.tsx, providers.tsx  store provider, theme context, toasts
-    router.tsx              lazy routes and the auth guard
+    router.tsx              nested lazy routes, the auth guard and the permission guard
     layouts/AppLayout.tsx   navigation, header, page outlet
     model/store.ts          store factory; state is reset when the session ends
     model/listeners.ts      reactions that connect independent slices
@@ -94,6 +95,7 @@ A presenter can be tested and reused without a store or a network.
 | Kind of state | Where it lives | Example |
 |---|---|---|
 | Server data | RTK Query cache | calls, the open call, analytics, notifications |
+| Server data of the assignment page | Redux slice with `createAsyncThunk` | queues, workload of the analysts |
 | Global client state | Redux slices | session token, in-app notifications |
 | Cross-cutting UI state | Context API | theme (`shared/lib/theme.tsx`) |
 | Shareable UI state | URL | filters, page number, selected call |
@@ -109,9 +111,13 @@ downloaded together with the lazy page that uses it.
   refetch is in flight.
 - **Predictable updates.** The only way to change server data is a mutation; the cache is updated through
   tags (`Call`, `Analytics`, `Notification`, `Me`).
+- **Thunks.** The assignment page uses `createAsyncThunk` with explicit states, cancellation and protection from
+  late answers: see [ROUTING_AND_ACCESS.md](ROUTING_AND_ACCESS.md#asynchronous-requests). The thunks share the
+  base query with RTK Query, and `app/model/listeners.ts` keeps the two in step after an assignment.
 - **Optimistic update with rollback.** `features/review-call` patches the open call and every cached page
   of the list at once and undoes the patches if the request fails.
 - **Session expiry.** A 401 on a stored token clears it and dispatches `sessionExpired`; the state is reset.
+- **Refused role.** A 403 dispatches `accessDenied`; the profile is loaded again and the guards follow the new role.
 
 ### Communication between independent slices
 

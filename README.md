@@ -23,6 +23,7 @@ trained on synthetic dialogues.
 | Backend: how to run it and its architecture | [backend/README.md](backend/README.md) |
 | Speech recognition and text risk: method, limits, speed | [docs/SPEECH_PIPELINE.md](docs/SPEECH_PIPELINE.md) |
 | Performance of the Corpus page, before and after (Assignment 2) | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
+| Routes, roles and permissions, asynchronous requests (Assignment 3) | [docs/ROUTING_AND_ACCESS.md](docs/ROUTING_AND_ACCESS.md) |
 | Text corpus of the Corpus page | [data/](data/README.md) |
 
 ## Stack
@@ -48,8 +49,11 @@ page and press **Sign in**.
 
 | Role | Account | What is different |
 |---|---|---|
-| Analyst | `researcher@fraudlens.dev` | Reviews calls; the Users page answers "No access" |
-| Administrator | `admin@fraudlens.dev` | Also sees the Users page and changes the roles of other users |
+| Analyst | `researcher@fraudlens.dev` | Sees and reviews only the calls assigned to them and the ones they uploaded |
+| Research lead | `manager@fraudlens.dev` | Sees every call, assigns calls to analysts, sees the experiments |
+| Administrator | `admin@fraudlens.dev` | Changes the roles of other users; does not open calls |
+
+What each role may do is specified in [docs/ROUTING_AND_ACCESS.md](docs/ROUTING_AND_ACCESS.md).
 
 ## Scripts
 
@@ -89,6 +93,9 @@ mock the login form is not pre-filled: sign in with one of the demo accounts abo
 
 - **Calls.** Filter and search the list (the filters live in the URL), open a call, read the transcript
   with the highlighted key phrases, and confirm or reject the verdict.
+- **Roles.** As the research lead open *Assignment*, give a call to an analyst, and look at the queue of that
+  analyst. Then sign in as the analyst: the menu is shorter, the address `/assignments` answers "No access",
+  and a call of somebody else is "not found".
 - **Communication between independent slices.** After a review the bell in the header gets a new
   notification and the dashboard numbers change, although the review feature imports neither of them.
 - **Loading, error and rollback.** In *Settings → Mock API* raise the response delay and the share of
@@ -108,6 +115,8 @@ mock the login form is not pre-filled: sign in with one of the demo accounts abo
 1. Describe the endpoint in `api/openapi.yaml`, run `pnpm gen:api`, and add a handler in `mocks/handlers.ts`.
 2. Create the page in `src/pages/<name>/` and export it from its `index.ts`.
 3. Add one lazy route in `src/app/router.tsx` and one item in the navigation of `src/app/layouts/AppLayout.tsx`.
+   If not every role may open it, add a permission in `src/entities/session/model/permissions.ts`, put the route
+   under `RequirePermission`, and list the roles in `x-roles` of the contract.
 4. Move code down to `features/` or `entities/` only when a second page needs it.
 
 `pnpm lint` fails if a slice imports from a layer above it, from another slice of its layer, or from the

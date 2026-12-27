@@ -118,6 +118,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calls/{callId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Gives the call to an analyst, or takes it back with a null. From then on only this analyst, the uploader and the managers can open the call. The analyst is notified. */
+        put: operations["assignCall"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analysts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAnalysts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calls/{callId}/audio": {
         parameters: {
             query?: never;
@@ -159,7 +192,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The requester and administrators only; for anyone else the job does not exist. */
+        /** @description The requester and managers only; for another analyst the job does not exist. */
         get: operations["getAnalysis"];
         put?: never;
         post?: never;
@@ -258,8 +291,11 @@ export interface components {
             detail: string;
             code: string;
         };
-        /** @enum {string} */
-        Role: "analyst" | "admin";
+        /**
+         * @description `analyst` reviews the calls assigned to them, `manager` sees every call and assigns them, `admin` manages the accounts and opens no calls.
+         * @enum {string}
+         */
+        Role: "analyst" | "manager" | "admin";
         User: {
             id: string;
             /** Format: email */
@@ -322,6 +358,24 @@ export interface components {
             /** @description Seconds from the start of the call to the alert, in call time (without the time the analysis takes); null if no alert was raised. */
             detectionDelaySec: number | null;
             reviewStatus: components["schemas"]["ReviewStatus"];
+            /** @description The analyst who has to review the call; null while nobody is assigned. */
+            assignee: components["schemas"]["Assignee"] | null;
+        };
+        Assignee: {
+            id: string;
+            /** @description The name at the time of the assignment. */
+            name: string;
+        };
+        AnalystWorkload: {
+            id: string;
+            name: string;
+            /** @description Assigned calls that wait for a review. */
+            pending: number;
+            /** @description All assigned calls. */
+            total: number;
+        };
+        AssignmentRequest: {
+            assigneeId: string | null;
         };
         TranscriptSegment: {
             /** @description Start of the utterance in seconds from the start of the call. */
@@ -605,6 +659,8 @@ export interface operations {
                 language?: components["schemas"]["CallLanguage"];
                 /** @description Full-text search over the call id and the transcript. */
                 q?: string;
+                /** @description The id of an analyst, or `none` for the calls nobody is assigned to. */
+                assignee?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -624,6 +680,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
         };
     };
     getCall: {
@@ -646,6 +703,7 @@ export interface operations {
                     "application/json": components["schemas"]["CallDetail"];
                 };
             };
+            403: components["responses"]["Error"];
             404: components["responses"]["Error"];
         };
     };
@@ -673,7 +731,60 @@ export interface operations {
                     "application/json": components["schemas"]["CallDetail"];
                 };
             };
+            403: components["responses"]["Error"];
             404: components["responses"]["Error"];
+        };
+    };
+    assignCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                callId: components["parameters"]["CallId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description The call after the assignment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallSummary"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    listAnalysts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everyone a call can be assigned to, with their workload, by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystWorkload"][];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
         };
     };
     getCallAudio: {
@@ -697,6 +808,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
             404: components["responses"]["Error"];
         };
     };
@@ -719,6 +831,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
         };
     };
     submitAnalysis: {
@@ -751,6 +864,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
             413: components["responses"]["Error"];
             415: components["responses"]["Error"];
             422: components["responses"]["Error"];
@@ -777,6 +891,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
             404: components["responses"]["Error"];
         };
     };
@@ -819,6 +934,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
         };
     };
     getExperiments: {
@@ -839,6 +955,7 @@ export interface operations {
                     "application/json": components["schemas"]["ExperimentsReport"];
                 };
             };
+            403: components["responses"]["Error"];
         };
     };
     listNotifications: {

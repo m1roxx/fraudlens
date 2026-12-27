@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { CallFiltersBar, useCallFilters } from '@/features/filter-calls';
 import { useGetCallsQuery } from '@/entities/call';
@@ -11,24 +12,24 @@ import { Card, CardContent, CardFooter } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/ui/page-header';
 import { EmptyState, ErrorState, LoadingState } from '@/shared/ui/query-state';
 
-import { CallDetailPanel } from './CallDetailPanel';
 import { CallsList } from './CallsList';
 import { CallsTable } from './CallsTable';
 
 /**
  * Container of the calls screen. It owns the data (list query, filters from the
- * URL, the selected call) and passes it to presentational components.
+ * URL) and passes it to presentational components. The open call is a nested route:
+ * the list stays mounted while the user goes from one call to the next.
  */
 export function CallsPage() {
   const { t } = useTranslation();
-  const { callId } = useParams();
+  const callId = useMatch(`${routes.calls}/:callId`)?.params.callId;
   const { search } = useLocation();
   const navigate = useNavigate();
   const { filters, query, setFilters } = useCallFilters();
   const { data, error, isLoading, isFetching, refetch } = useGetCallsQuery(query);
 
   // The selected call is part of the path; the filters stay in the query string.
-  const selectCall = (id?: string) => navigate({ pathname: id ? `${routes.calls}/${id}` : routes.calls, search });
+  const selectCall = (id: string) => navigate({ pathname: `${routes.calls}/${id}`, search });
 
   const pageCount = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
@@ -89,7 +90,9 @@ export function CallsPage() {
             </CardFooter>
           )}
         </Card>
-        {callId && <CallDetailPanel key={callId} callId={callId} onClose={() => selectCall()} />}
+        <Suspense fallback={<LoadingState label={t('common.loading')} />}>
+          <Outlet />
+        </Suspense>
       </div>
     </>
   );

@@ -18,8 +18,8 @@ docker compose up --build
 ```
 
 This starts PostgreSQL, Redis, the API on http://localhost:8000 and the worker; the migrations are applied
-and an empty database gets the demo accounts (`researcher@fraudlens.dev` and `admin@fraudlens.dev`,
-password `demo1234`) and 120 synthetic calls. Then start the frontend against it:
+and an empty database gets the demo accounts (`researcher@fraudlens.dev`, `manager@fraudlens.dev` and
+`admin@fraudlens.dev`, password `demo1234`) and 120 synthetic calls. Then start the frontend against it:
 
 ```bash
 VITE_API_MOCK=false pnpm dev
@@ -134,6 +134,11 @@ for a repository by port: `uow.repo(CallRepository)`. The SQL implementation and
 `infrastructure` and are registered in `bootstrap/container.py`, so the unit of work knows no module. The
 same use cases run in the unit tests on the in-memory repositories of `tests/fakes.py`.
 
+**Access.** A use case starts with `actor.require(...)`; the roles are the `x-roles` of the contract, and
+`tests/integration/test_roles.py` calls every operation with every role. An analyst gets only the calls assigned
+to them or uploaded by them (`calls/application/access.py`); any other call answers 404. The whole table is in
+[docs/ROUTING_AND_ACCESS.md](../docs/ROUTING_AND_ACCESS.md).
+
 **Events.** Entities record events while they change; `uow.commit()` delivers them to the subscribed
 handlers and only then commits, so a reaction is saved in the same transaction or not at all. The upload
 flow is three modules that never import each other's code:
@@ -197,7 +202,8 @@ Environment variables (or `backend/.env`); see [`.env.example`](.env.example).
 
 - The analyser `text` works on whole recordings after the call, not on a live call, and knows nothing about
   the voice: see [its limits](../docs/SPEECH_PIPELINE.md#limits).
-- Uploaded recordings are kept without a retention period and every signed-in user can read every call.
-  Decide both before working with real recordings, which contain personal data.
+- Uploaded recordings are kept without a retention period. Decide it before working with real recordings, which
+  contain personal data.
+- The dashboard aggregates cover all calls for every role.
 - Access tokens cannot be revoked before they expire; there is no refresh token and no rate limit on login.
 - Users are created by the seed only; there is no registration or password change.

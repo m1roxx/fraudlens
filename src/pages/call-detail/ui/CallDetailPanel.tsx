@@ -89,6 +89,10 @@ export function CallDetailPanel({ callId, onClose }: { callId: string; onClose: 
                 <dt className="text-muted-foreground">{t('calls.detail.reviewedBy')}</dt>
                 <dd className="font-medium">{call.reviewedBy ?? '—'}</dd>
               </div>
+              <div>
+                <dt className="text-muted-foreground">{t('calls.detail.assignee')}</dt>
+                <dd className="font-medium">{call.assignee?.name ?? t('calls.detail.nobody')}</dd>
+              </div>
             </dl>
             <Separator />
             <section className="grid gap-3">
