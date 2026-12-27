@@ -1,10 +1,12 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 
-import { selectIsAuthenticated, useGetMeQuery } from '@/entities/session';
-import type { Role } from '@/shared/api';
+import { can, selectIsAuthenticated, useGetMeQuery, type Permission } from '@/entities/session';
+import { getErrorMessage } from '@/shared/api';
 import { routes } from '@/shared/config';
+import { ErrorState, LoadingState } from '@/shared/ui/query-state';
 
 import { AppLayout } from './layouts/AppLayout';
 
@@ -14,6 +16,7 @@ const pages = {
   login: () => import('@/pages/login'),
   dashboard: () => import('@/pages/dashboard'),
   calls: () => import('@/pages/calls'),
+  assignments: () => import('@/pages/assignments'),
   analyses: () => import('@/pages/analyses'),
   corpus: () => import('@/pages/corpus'),
   experiments: () => import('@/pages/experiments'),
@@ -24,6 +27,9 @@ const pages = {
 const LoginPage = lazy(pages.login);
 const DashboardPage = lazy(pages.dashboard);
 const CallsPage = lazy(pages.calls);
+const CallDetailPage = lazy(() => import('@/pages/call-detail'));
+const AssignmentsPage = lazy(pages.assignments);
+const AssignmentQueue = lazy(() => pages.assignments().then((page) => ({ default: page.AssignmentQueue })));
 const AnalysesPage = lazy(pages.analyses);
 const CorpusPage = lazy(pages.corpus);
 const ExperimentsPage = lazy(pages.experiments);
@@ -55,16 +61,27 @@ function ProtectedLayout() {
 }
 
 /**
- * Opens a page only to one role. The navigation hides the link as well, but
- * the address can be typed by hand, so the route is guarded too. The server
- * has the last word: it answers 403 whatever the client shows.
+ * Opens the nested routes only to the roles with the permission. The navigation hides
+ * the links as well, but the address can be typed by hand. A closed page is not even
+ * mounted, so it sends no requests. The server has the last word: it answers 403
+ * whatever the client shows.
  */
-function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
-  const { data: user, isLoading } = useGetMeQuery();
-  if (isLoading || !user) return null;
-  return user.role === role ? children : <ForbiddenPage />;
+function RequirePermission({ needs }: { needs: Permission }) {
+  const { t } = useTranslation();
+  const { data: user, error, refetch } = useGetMeQuery();
+  if (user) return can(user.role, needs) ? <Outlet /> : <ForbiddenPage />;
+  if (!error) return <LoadingState label={t('common.loading')} />;
+  return (
+    <ErrorState
+      title={t('common.errorTitle')}
+      message={getErrorMessage(error, t('common.networkError'))}
+      retryLabel={t('common.retry')}
+      onRetry={refetch}
+    />
+  );
 }
 
+/** The routes of the app; the diagram and the table of permissions are in docs/ROUTING_AND_ACCESS.md. */
 export function AppRouter() {
   return (
     <Suspense fallback={null}>
@@ -73,21 +90,31 @@ export function AppRouter() {
         <Route element={<ProtectedLayout />}>
           <Route index element={<Navigate to={routes.dashboard} replace />} />
           <Route path={routes.dashboard} element={<DashboardPage />} />
-          <Route path={routes.calls} element={<CallsPage />} />
-          <Route path={`${routes.calls}/:callId`} element={<CallsPage />} />
-          <Route path={routes.analyses} element={<AnalysesPage />} />
-          <Route path={routes.corpus} element={<CorpusPage />} />
-          <Route path={routes.experiments} element={<ExperimentsPage />} />
           <Route path={routes.notifications} element={<NotificationsPage />} />
-          <Route
-            path={routes.users}
-            element={
-              <RequireRole role="admin">
-                <UsersPage />
-              </RequireRole>
-            }
-          />
           <Route path={routes.settings} element={<SettingsPage />} />
+          <Route element={<RequirePermission needs="calls.read" />}>
+            <Route path={routes.calls} element={<CallsPage />}>
+              <Route path=":callId" element={<CallDetailPage />} />
+            </Route>
+          </Route>
+          <Route element={<RequirePermission needs="calls.assign" />}>
+            <Route path={routes.assignments} element={<AssignmentsPage />}>
+              <Route index element={<AssignmentQueue />} />
+              <Route path=":analystId" element={<AssignmentQueue />} />
+            </Route>
+          </Route>
+          <Route element={<RequirePermission needs="recordings.analyse" />}>
+            <Route path={routes.analyses} element={<AnalysesPage />} />
+          </Route>
+          <Route element={<RequirePermission needs="corpus.read" />}>
+            <Route path={routes.corpus} element={<CorpusPage />} />
+          </Route>
+          <Route element={<RequirePermission needs="experiments.read" />}>
+            <Route path={routes.experiments} element={<ExperimentsPage />} />
+          </Route>
+          <Route element={<RequirePermission needs="users.manage" />}>
+            <Route path={routes.users} element={<UsersPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

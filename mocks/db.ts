@@ -1,5 +1,6 @@
 import type {
   AnalysisJob,
+  Assignee,
   CallDetail,
   CallLanguage,
   Notification,
@@ -21,6 +22,8 @@ export interface StoredUser extends User {
 
 export interface StoredCall extends CallDetail {
   groundTruth: Verdict;
+  /** The user whose upload the mock attached to this call. */
+  uploadedBy?: string;
   /** The uploaded file, for the calls the mock attached one to. */
   recording?: Blob;
 }
@@ -32,17 +35,30 @@ export interface StoredAnalysis extends AnalysisJob {
   file: Blob;
 }
 
+export interface StoredNotification extends Notification {
+  /** The only user who gets it; without it everyone does. */
+  userId?: string;
+}
+
 export interface MockDb {
   users: StoredUser[];
   calls: StoredCall[];
   analyses: StoredAnalysis[];
-  notifications: Notification[];
+  notifications: StoredNotification[];
 }
 
 export const DEMO_EMAIL = 'researcher@fraudlens.dev';
 export const DEMO_PASSWORD = 'demo1234';
-/** The administrator of the demo: the same password, the extra Users page. */
+/** The research lead and the administrator of the demo. The password is the same. */
+export const DEMO_MANAGER_EMAIL = 'manager@fraudlens.dev';
 export const DEMO_ADMIN_EMAIL = 'admin@fraudlens.dev';
+
+/** The analysts of the demo. The first one is the demo account. */
+const ANALYSTS: [Assignee, ...Assignee[]] = [
+  { id: 'u-1', name: 'Demo Researcher' },
+  { id: 'u-3', name: 'Aigerim Annotator' },
+  { id: 'u-4', name: 'Daniyar Reviewer' },
+];
 
 type Line = [speaker: TranscriptSegment['speaker'], text: string, flagged?: boolean];
 
@@ -217,7 +233,10 @@ function createCalls(count: number, now: number): StoredCall[] {
       predicted,
       detectionDelaySec: predicted === 'fraud' ? round2(between(6, Math.max(8, lastOffset))) : null,
       reviewStatus: reviewed ? (isFraud ? 'confirmed_fraud' : 'confirmed_legit') : 'pending',
-      reviewedBy: reviewed ? 'Demo Researcher' : null,
+      reviewedBy: reviewed ? ANALYSTS[0].name : null,
+      // Reviewed calls stay with their reviewer. Of the others every second one waits
+      // for the manager, and the rest are shared between the analysts.
+      assignee: reviewed ? ANALYSTS[0] : index % 2 ? (ANALYSTS[Math.floor(index / 2) % ANALYSTS.length] ?? null) : null,
       hasRecording: false,
       transcript,
       groundTruth,
@@ -245,6 +264,7 @@ function createTextOnlyCall(now: number): StoredCall {
     detectionDelaySec: 16.4,
     reviewStatus: 'pending',
     reviewedBy: null,
+    assignee: ANALYSTS[0],
     hasRecording: false,
     transcript: lines.map(([offsetSec, risk, speaker, text]) => ({ offsetSec, speaker, text, flagged: false, risk })),
     groundTruth: 'fraud',
@@ -269,6 +289,14 @@ export function createDb(now: number = Date.now()): MockDb {
         name: 'Demo Administrator',
         organization: 'Astana IT University',
         role: 'admin',
+      },
+      {
+        id: 'u-5',
+        email: DEMO_MANAGER_EMAIL,
+        password: DEMO_PASSWORD,
+        name: 'Demo Research Lead',
+        organization: 'Astana IT University',
+        role: 'manager',
       },
       {
         id: 'u-3',

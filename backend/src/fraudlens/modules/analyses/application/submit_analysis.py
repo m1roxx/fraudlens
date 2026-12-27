@@ -5,7 +5,7 @@ from fraudlens.modules.analyses.domain.analysis import LANGUAGE_HINTS, Analysis,
 from fraudlens.modules.analyses.domain.ports import AnalysisRepository, JobQueue
 from fraudlens.shared.application.ports import AudioStorage
 from fraudlens.shared.application.uow import UowFactory
-from fraudlens.shared.domain.actor import Actor
+from fraudlens.shared.domain.actor import Actor, Role
 from fraudlens.shared.domain.clock import new_id, utcnow
 from fraudlens.shared.domain.errors import Invalid
 
@@ -24,6 +24,7 @@ class SubmitAnalysis:
     async def __call__(
         self, actor: Actor, *, file_name: str, chunks: AsyncIterator[bytes], language_hint: str | None
     ) -> Analysis:
+        actor.require(Role.ANALYST, Role.MANAGER)
         suffix = audio_suffix(file_name)
         if language_hint is not None and language_hint not in LANGUAGE_HINTS:
             raise Invalid("The language must be one of: ru, kk, mixed.")

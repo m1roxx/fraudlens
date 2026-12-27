@@ -61,7 +61,7 @@ async def test_users_page_is_for_administrators(analyst: AsyncClient) -> None:
 
 async def test_admin_changes_roles_but_not_their_own(admin: AsyncClient) -> None:
     users = (await admin.get("/users")).json()
-    assert len(users) == 4
+    assert len(users) == 5
     for user in users:
         assert_matches("User", user)
     me = next(user for user in users if user["role"] == "admin")
@@ -76,60 +76,104 @@ async def test_admin_changes_roles_but_not_their_own(admin: AsyncClient) -> None
 # --- calls ------------------------------------------------------------------
 
 
-async def test_calls_are_paged_newest_first(analyst: AsyncClient) -> None:
-    page = (await analyst.get("/calls", params={"pageSize": 7})).json()
+async def test_calls_are_paged_newest_first(manager: AsyncClient) -> None:
+    page = (await manager.get("/calls", params={"pageSize": 7})).json()
     assert_matches("CallPage", page)
     assert page["total"] == 30 and len(page["items"]) == 7 and page["pageSize"] == 7
     started = [call["startedAt"] for call in page["items"]]
     assert started == sorted(started, reverse=True)
 
-    last = (await analyst.get("/calls", params={"pageSize": 7, "page": 5})).json()
+    last = (await manager.get("/calls", params={"pageSize": 7, "page": 5})).json()
     assert len(last["items"]) == 2
 
 
-async def test_calls_filters_and_search(analyst: AsyncClient) -> None:
-    kazakh = (await analyst.get("/calls", params={"language": "kk", "pageSize": 100})).json()
+async def test_calls_filters_and_search(manager: AsyncClient) -> None:
+    kazakh = (await manager.get("/calls", params={"language": "kk", "pageSize": 100})).json()
     assert kazakh["total"] > 0 and {call["language"] for call in kazakh["items"]} == {"kk"}
 
-    pending = (await analyst.get("/calls", params={"status": "pending", "pageSize": 100})).json()
+    pending = (await manager.get("/calls", params={"status": "pending", "pageSize": 100})).json()
     assert {call["reviewStatus"] for call in pending["items"]} == {"pending"}
 
-    by_id = (await analyst.get("/calls", params={"q": "c-1004"})).json()
+    by_id = (await manager.get("/calls", params={"q": "c-1004"})).json()
     assert [call["id"] for call in by_id["items"]] == ["C-1004"]
 
-    by_text = (await analyst.get("/calls", params={"q": "КОД ИЗ sms", "pageSize": 100})).json()
+    by_text = (await manager.get("/calls", params={"q": "КОД ИЗ sms", "pageSize": 100})).json()
     assert by_text["total"] > 0 and {call["scenario"] for call in by_text["items"]} == {"bank"}
 
     # "%" is a literal character, not a wildcard.
-    assert (await analyst.get("/calls", params={"q": "%"})).json()["total"] == 0
-    assert_error(await analyst.get("/calls", params={"pageSize": 1000}), 422, "validation_error")
+    assert (await manager.get("/calls", params={"q": "%"})).json()["total"] == 0
+    assert_error(await manager.get("/calls", params={"pageSize": 1000}), 422, "validation_error")
 
 
-async def test_call_detail_hides_the_ground_truth(analyst: AsyncClient) -> None:
-    response = await analyst.get("/calls/C-1000")
+async def test_call_detail_hides_the_ground_truth(manager: AsyncClient) -> None:
+    response = await manager.get("/calls/C-1000")
     assert response.status_code == 200
     detail = response.json()
     assert_matches("CallDetail", detail)
     assert detail["transcript"] and "groundTruth" not in detail and "ground_truth" not in detail
     assert detail["hasRecording"] is False  # the synthetic corpus has no audio
-    assert_error(await analyst.get("/calls/C-9999"), 404, "not_found")
-    assert_error(await analyst.get("/calls/C-1000/audio"), 404, "no_recording")
+    assert_error(await manager.get("/calls/C-9999"), 404, "not_found")
+    assert_error(await manager.get("/calls/C-1000/audio"), 404, "no_recording")
 
 
-async def test_review_changes_the_call_and_the_dashboard(analyst: AsyncClient) -> None:
-    pending = (await analyst.get("/calls", params={"status": "pending"})).json()["items"][0]
-    before = (await analyst.get("/analytics/summary")).json()
+async def test_review_changes_the_call_and_the_dashboard(manager: AsyncClient) -> None:
+    pending = (await manager.get("/calls", params={"status": "pending"})).json()["items"][0]
+    before = (await manager.get("/analytics/summary")).json()
 
-    reviewed = await analyst.post(f"/calls/{pending['id']}/review", json={"label": "fraud"})
+    reviewed = await manager.post(f"/calls/{pending['id']}/review", json={"label": "fraud"})
     assert reviewed.status_code == 200
     assert_matches("CallDetail", reviewed.json())
     assert reviewed.json()["reviewStatus"] == "confirmed_fraud"
-    assert reviewed.json()["reviewedBy"] == "Demo Researcher"
+    assert reviewed.json()["reviewedBy"] == "Demo Research Lead"
 
-    after = (await analyst.get("/analytics/summary")).json()
+    after = (await manager.get("/analytics/summary")).json()
     assert after["pendingReview"] == before["pendingReview"] - 1
     assert after["reviewed"] == before["reviewed"] + 1
-    assert_error(await analyst.post("/calls/C-9999/review", json={"label": "fraud"}), 404, "not_found")
+    assert_error(await manager.post("/calls/C-9999/review", json={"label": "fraud"}), 404, "not_found")
+
+
+async def test_an_analyst_sees_only_their_calls(analyst: AsyncClient) -> None:
+    me = (await analyst.get("/users/me")).json()
+    mine = (await analyst.get("/calls", params={"pageSize": 100})).json()
+    assert_matches("CallPage", mine)
+    assert 0 < mine["total"] < 30 and {call["assignee"]["id"] for call in mine["items"]} == {me["id"]}
+    # A filter cannot widen the list.
+    assert (await analyst.get("/calls", params={"assignee": "none"})).json()["total"] == 0
+
+
+async def test_a_manager_assigns_a_call(manager: AsyncClient) -> None:
+    analysts = (await manager.get("/analysts")).json()
+    for analyst in analysts:
+        assert_matches("AnalystWorkload", analyst)
+    assert [analyst["name"] for analyst in analysts] == [
+        "Aigerim Annotator",
+        "Daniyar Reviewer",
+        "Demo Researcher",
+    ]
+    reviewer = analysts[1]
+    unassigned = (await manager.get("/calls", params={"assignee": "none", "pageSize": 100})).json()
+    assert unassigned["total"] > 0 and {call["assignee"] for call in unassigned["items"]} == {None}
+    call_id = unassigned["items"][0]["id"]
+
+    assigned = await manager.put(f"/calls/{call_id}/assignment", json={"assigneeId": reviewer["id"]})
+    assert assigned.status_code == 200
+    assert_matches("CallSummary", assigned.json())
+    assert assigned.json()["assignee"] == {"id": reviewer["id"], "name": "Daniyar Reviewer"}
+    after = (await manager.get("/analysts")).json()[1]
+    assert after["total"] == reviewer["total"] + 1 and after["pending"] == reviewer["pending"] + 1
+    theirs = (await manager.get("/calls", params={"assignee": reviewer["id"], "pageSize": 100})).json()
+    assert call_id in {call["id"] for call in theirs["items"]} and theirs["total"] == after["total"]
+
+    me = (await manager.get("/users/me")).json()
+    wrong = await manager.put(f"/calls/{call_id}/assignment", json={"assigneeId": me["id"]})
+    assert_error(wrong, 422, "not_an_analyst")
+    assert_error(await manager.put(f"/calls/{call_id}/assignment", json={}), 422, "validation_error")
+
+    await sign_in(manager, "reviewer@fraudlens.dev")
+    assert (await manager.get(f"/calls/{call_id}")).status_code == 200
+    assert call_id in (await manager.get("/notifications")).json()[0]["body"]
+    await sign_in(manager, "annotator@fraudlens.dev")
+    assert_error(await manager.get(f"/calls/{call_id}"), 404, "not_found")
 
 
 # --- analytics, experiments, notifications -----------------------------------
@@ -154,8 +198,8 @@ async def test_corpus_matches_the_contract_and_needs_a_token(analyst: AsyncClien
     assert_error(await analyst.get("/corpus"), 401, "unauthorized")
 
 
-async def test_experiments_are_marked_as_placeholders(analyst: AsyncClient) -> None:
-    report = (await analyst.get("/experiments")).json()
+async def test_experiments_are_marked_as_placeholders(manager: AsyncClient) -> None:
+    report = (await manager.get("/experiments")).json()
     assert_matches("ExperimentsReport", report)
     assert report["synthetic"] is True and len(report["models"]) == 5
 
@@ -205,12 +249,15 @@ async def test_upload_analysis_call_and_notification(analyst: AsyncClient, seede
     newest = (await analyst.get("/notifications")).json()[0]
     assert newest["title"] == "Analysis finished" and "C-1030" in newest["body"]
 
-    # Another analyst does not see the job, an administrator does.
+    # Another analyst sees neither the job nor the call and its recording, a manager sees all of them.
+    paths = (f"/analyses/{job['id']}", "/calls/C-1030", "/calls/C-1030/audio")
     await sign_in(analyst, "reviewer@fraudlens.dev")
-    assert_error(await analyst.get(f"/analyses/{job['id']}"), 404, "not_found")
+    for path in paths:
+        assert_error(await analyst.get(path), 404, "not_found")
     assert (await analyst.get("/analyses")).json() == []
-    await sign_in(analyst, "admin@fraudlens.dev")
-    assert (await analyst.get(f"/analyses/{job['id']}")).status_code == 200
+    await sign_in(analyst, "manager@fraudlens.dev")
+    for path in paths:
+        assert (await analyst.get(path)).status_code == 200
 
 
 async def test_scores_without_a_model_are_null_in_the_api(analyst: AsyncClient, seeded: Container) -> None:

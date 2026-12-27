@@ -26,7 +26,8 @@ async function signedInStore() {
 }
 
 const pendingCall = () => {
-  const call = db.calls.slice(0, LIST_QUERY.pageSize).find((item) => item.reviewStatus === 'pending');
+  const mine = db.calls.filter((item) => item.assignee?.id === 'u-1');
+  const call = mine.slice(0, LIST_QUERY.pageSize).find((item) => item.reviewStatus === 'pending');
   if (!call) throw new Error('The first page of the seed has no pending call');
   return call;
 };

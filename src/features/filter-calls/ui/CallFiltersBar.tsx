@@ -1,9 +1,9 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CallLanguage, ReviewStatus } from '@/shared/api';
-import { useDebouncedValue } from '@/shared/lib/hooks';
+import { useDebouncedCallback } from '@/shared/lib/hooks';
 import { Input } from '@/shared/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 
@@ -18,13 +18,24 @@ interface CallFiltersBarProps {
 
 export function CallFiltersBar({ filters, onChange }: CallFiltersBarProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState(filters.q ?? '');
-  const debouncedSearch = useDebouncedValue(search.trim());
+  const urlSearch = filters.q ?? '';
+  const [search, setSearch] = useState(urlSearch);
 
   // The request is sent only after the user stops typing.
+  const committed = useRef(urlSearch);
+  const commit = useDebouncedCallback((text: string) => {
+    committed.current = text;
+    if (text !== urlSearch) onChange({ q: text || undefined });
+  });
+
+  // The address changed without the field (Back, a link in the menu): the field follows it, and
+  // a text that was still waiting is dropped, or it would put the old search back.
   useEffect(() => {
-    if (debouncedSearch !== (filters.q ?? '')) onChange({ q: debouncedSearch || undefined });
-  }, [debouncedSearch, filters.q, onChange]);
+    if (urlSearch === committed.current) return;
+    committed.current = urlSearch;
+    commit.cancel();
+    setSearch(urlSearch);
+  }, [urlSearch, commit]);
 
   return (
     <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
@@ -33,7 +44,10 @@ export function CallFiltersBar({ filters, onChange }: CallFiltersBarProps) {
         <Input
           type="search"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            commit.run(event.target.value.trim());
+          }}
           placeholder={t('calls.searchPlaceholder')}
           aria-label={t('calls.searchPlaceholder')}
           className="pl-8"

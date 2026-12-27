@@ -14,6 +14,9 @@ import { tokenStorage } from './tokenStorage';
 /** Dispatched when the server rejects a stored token. Upper layers decide what to do with it. */
 export const sessionExpired = createAction('api/sessionExpired');
 
+/** Dispatched when the server refuses the role of the user, which the interface should not have let happen. */
+export const accessDenied = createAction('api/accessDenied');
+
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: env.apiUrl,
   prepareHeaders: (headers) => {
@@ -23,13 +26,15 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extraOptions) => {
+/** Sends the token and reports a lost session or a refused role. Every request of the app goes through it. */
+export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extraOptions) => {
   const hadToken = tokenStorage.get() !== null;
   const result = await rawBaseQuery(args, api, extraOptions);
   if (result.error?.status === 401 && hadToken) {
     tokenStorage.clear();
     api.dispatch(sessionExpired());
   }
+  if (result.error?.status === 403) api.dispatch(accessDenied());
   return result;
 };
 

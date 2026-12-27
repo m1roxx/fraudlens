@@ -22,7 +22,7 @@ from fraudlens.modules.analyses.infrastructure.speech_text.analyzer import Speec
 from fraudlens.modules.analyses.infrastructure.stub_analyzer import StubAnalyzer
 from fraudlens.modules.calls.application.register_analysed_call import register_analysed_call
 from fraudlens.modules.calls.domain.ports import CallRepository
-from fraudlens.modules.calls.events import CallRegistered, CallReviewed
+from fraudlens.modules.calls.events import CallAssigned, CallRegistered, CallReviewed
 from fraudlens.modules.calls.infrastructure.repositories import SqlCallRepository
 from fraudlens.modules.identity.domain.ports import PasswordHasher, TokenService, UserRepository
 from fraudlens.modules.identity.infrastructure.repositories import SqlUserRepository
@@ -66,6 +66,7 @@ def build_event_bus() -> EventBus:
     bus.subscribe(CallRegistered, attach_call)
     bus.subscribe(CallRegistered, notify.notify_analysis_finished)
     bus.subscribe(AnalysisFailed, notify.notify_analysis_failed)
+    bus.subscribe(CallAssigned, notify.notify_assignee)
     bus.subscribe(CallReviewed, notify.notify_uploader_of_review)
     return bus
 

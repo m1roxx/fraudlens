@@ -1,7 +1,7 @@
 """Reactions of the notifications module to what happens in the other modules."""
 
 from fraudlens.modules.analyses.events import AnalysisFailed
-from fraudlens.modules.calls.events import CallRegistered, CallReviewed
+from fraudlens.modules.calls.events import CallAssigned, CallRegistered, CallReviewed
 from fraudlens.modules.notifications.domain.notification import (
     Notification,
     NotificationKind,
@@ -36,6 +36,16 @@ async def notify_analysis_failed(event: AnalysisFailed, uow: UnitOfWork) -> None
         NotificationKind.ERROR,
         "Analysis failed",
         f"{event.file_name}: {event.reason}",
+    )
+
+
+async def notify_assignee(event: CallAssigned, uow: UnitOfWork) -> None:
+    await _notify(
+        uow,
+        event.assignee_id,
+        NotificationKind.INFO,
+        "A call to review",
+        f"{event.assigned_by} assigned call {event.call_id} to you.",
     )
 
 

@@ -95,6 +95,12 @@ async def analyst(anonymous: AsyncClient) -> AsyncClient:
 
 
 @pytest.fixture
+async def manager(anonymous: AsyncClient) -> AsyncClient:
+    await sign_in(anonymous, "manager@fraudlens.dev")
+    return anonymous
+
+
+@pytest.fixture
 async def admin(anonymous: AsyncClient) -> AsyncClient:
     await sign_in(anonymous, "admin@fraudlens.dev")
     return anonymous

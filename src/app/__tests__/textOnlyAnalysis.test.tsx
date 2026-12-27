@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
 import AnalysesPage from '@/pages/analyses';
-import CallsPage from '@/pages/calls';
+import CallDetailPage from '@/pages/call-detail';
 import { baseApi, tokenStorage } from '@/shared/api';
 import { i18n } from '@/shared/i18n';
 import type { StoredAnalysis } from '@mocks/db';
@@ -31,7 +31,7 @@ function open(path: string) {
     <Provider store={store}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/calls/:callId" element={<CallsPage />} />
+          <Route path="/calls/:callId" element={<CallDetailPage />} />
           <Route path="/analyses" element={<AnalysesPage />} />
         </Routes>
       </MemoryRouter>

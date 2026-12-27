@@ -2,13 +2,16 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
-from fraudlens.modules.calls.events import CallReviewed
-from fraudlens.shared.domain.actor import Actor
+from fraudlens.modules.calls.events import CallAssigned, CallReviewed
+from fraudlens.shared.domain.actor import Actor, Role
 from fraudlens.shared.domain.errors import Invalid
 from fraudlens.shared.domain.events import Aggregate
 
 # A call is predicted to be fraud when the fused probability reaches this value.
 FRAUD_THRESHOLD = 0.5
+
+# The roles that work with calls. Administrators manage the accounts and open no calls.
+CALL_ROLES = (Role.ANALYST, Role.MANAGER)
 
 
 class CallLanguage(StrEnum):
@@ -84,6 +87,14 @@ class Reviewer:
     name: str
 
 
+@dataclass(frozen=True, slots=True)
+class Assignee:
+    """The analyst who has to review a call; the name is kept as it was at the assignment."""
+
+    id: str
+    name: str
+
+
 @dataclass
 class Call(Aggregate):
     id: str
@@ -97,6 +108,7 @@ class Call(Aggregate):
     transcript: tuple[TranscriptSegment, ...] = ()
     review_status: ReviewStatus = ReviewStatus.PENDING
     reviewed_by: Reviewer | None = None
+    assignee: Assignee | None = None
     # Known for the synthetic corpus only; never leaves the API.
     ground_truth: Verdict | None = None
     # Set for calls that came from an uploaded recording.
@@ -112,6 +124,22 @@ class Call(Aggregate):
         if self.predicted is Verdict.LEGIT:
             # No alert is raised for a call the model considers legitimate.
             self.detection_delay_sec = None
+
+    def is_open_to(self, actor: Actor) -> bool:
+        """Managers open every call, an analyst only the assigned and the uploaded ones."""
+        if actor.is_manager:
+            return True
+        if actor.role is not Role.ANALYST:
+            return False
+        return self.uploaded_by == actor.id or (self.assignee is not None and self.assignee.id == actor.id)
+
+    def assign(self, assignee: Assignee | None, *, by: Actor) -> None:
+        """Gives the call to an analyst; None takes it back."""
+        by.require(Role.MANAGER)
+        changed = assignee is not None and (self.assignee is None or self.assignee.id != assignee.id)
+        self.assignee = assignee
+        if assignee is not None and changed:
+            self.record(CallAssigned(call_id=self.id, assignee_id=assignee.id, assigned_by=by.name))
 
     def review(self, label: Verdict, *, by: Actor) -> None:
         """An analyst confirms or rejects the verdict; a later review replaces an earlier one."""

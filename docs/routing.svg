@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 850" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="940" height="850" fill="#ffffff"/>
+<rect x="24" y="132" width="904" height="626" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+<text x="24" y="30" font-size="17" font-weight="700" fill="#0f172a" text-anchor="start">FraudLens routes: layouts, guards and roles</text>
+<text x="24" y="52" font-size="13" font-weight="400" fill="#475569" text-anchor="start">A frame is a layout route: the routes inside it render only if its check passes.</text>
+<text x="672" y="84" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Analyst</text>
+<text x="768" y="84" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Research lead</text>
+<text x="872" y="84" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Administrator</text>
+<text x="430" y="84" font-size="13" font-weight="600" fill="#0f172a" text-anchor="start">Page (lazy chunk)</text>
+<text x="40" y="112" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/login</text>
+<text x="430" y="112" font-size="13" font-weight="400" fill="#475569" text-anchor="start">LoginPage</text>
+<circle cx="672" cy="107" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="107" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="107" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<text x="36" y="154" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="start">ProtectedLayout: signed in? else to /login, and back after signing in</text>
+<text x="36" y="174" font-size="13" font-weight="400" fill="#4f46e5" text-anchor="start">AppLayout: menu, header, &lt;Outlet/&gt;</text>
+<text x="58" y="202" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/dashboard</text>
+<text x="430" y="202" font-size="13" font-weight="400" fill="#475569" text-anchor="start">DashboardPage</text>
+<circle cx="672" cy="197" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="197" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="197" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<text x="58" y="229" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/notifications</text>
+<text x="430" y="229" font-size="13" font-weight="400" fill="#475569" text-anchor="start">NotificationsPage</text>
+<circle cx="672" cy="224" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="224" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="224" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<text x="58" y="256" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/settings</text>
+<text x="430" y="256" font-size="13" font-weight="400" fill="#475569" text-anchor="start">SettingsPage</text>
+<circle cx="672" cy="251" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="251" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="251" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<rect x="48" y="275" width="868" height="84" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="294" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="calls.read"</text>
+<text x="70" y="318" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/calls</text>
+<text x="430" y="318" font-size="13" font-weight="400" fill="#475569" text-anchor="start">CallsPage (list)</text>
+<circle cx="672" cy="313" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="313" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="313" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M80,322 V339 H94" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="100" y="344" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">:callId</text>
+<text x="430" y="344" font-size="13" font-weight="400" fill="#475569" text-anchor="start">CallDetailPage</text>
+<circle cx="672" cy="339" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="339" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="339" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="368" width="868" height="110" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="387" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="calls.assign"</text>
+<text x="70" y="411" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/assignments</text>
+<text x="430" y="411" font-size="13" font-weight="400" fill="#475569" text-anchor="start">AssignmentsPage (queues)</text>
+<circle cx="672" cy="406" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="768" cy="406" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="406" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M80,415 V432 H94" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="100" y="437" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">index</text>
+<text x="430" y="437" font-size="13" font-weight="400" fill="#475569" text-anchor="start">AssignmentQueue: not assigned</text>
+<circle cx="672" cy="432" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="768" cy="432" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="432" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M80,415 V458 H94" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="100" y="463" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">:analystId</text>
+<text x="430" y="463" font-size="13" font-weight="400" fill="#475569" text-anchor="start">AssignmentQueue of an analyst</text>
+<circle cx="672" cy="458" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="768" cy="458" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="458" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="487" width="868" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="506" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="recordings.analyse"</text>
+<text x="70" y="530" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/analyses</text>
+<text x="430" y="530" font-size="13" font-weight="400" fill="#475569" text-anchor="start">AnalysesPage</text>
+<circle cx="672" cy="525" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="525" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="525" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="554" width="868" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="573" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="corpus.read"</text>
+<text x="70" y="597" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/corpus</text>
+<text x="430" y="597" font-size="13" font-weight="400" fill="#475569" text-anchor="start">CorpusPage</text>
+<circle cx="672" cy="592" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="592" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="592" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="621" width="868" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="640" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="experiments.read"</text>
+<text x="70" y="664" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/experiments</text>
+<text x="430" y="664" font-size="13" font-weight="400" fill="#475569" text-anchor="start">ExperimentsPage</text>
+<circle cx="672" cy="659" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="768" cy="659" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="659" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="688" width="868" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="60" y="707" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="start">RequirePermission needs="users.manage"</text>
+<text x="70" y="731" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">/users</text>
+<text x="430" y="731" font-size="13" font-weight="400" fill="#475569" text-anchor="start">UsersPage</text>
+<circle cx="672" cy="726" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="768" cy="726" r="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="872" cy="726" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<text x="40" y="786" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start" font-family="Menlo, Consolas, monospace">*</text>
+<text x="430" y="786" font-size="13" font-weight="400" fill="#475569" text-anchor="start">NotFoundPage</text>
+<circle cx="672" cy="781" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="768" cy="781" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<circle cx="872" cy="781" r="6.5" fill="#16a34a" stroke="#16a34a" stroke-width="1.5"/>
+<text x="24" y="816" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Query string of /calls and /assignments: q, status, language, page. A closed route shows ForbiddenPage and sends no request.</text>
+<text x="24" y="835" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">An analyst opens only the calls assigned to them or uploaded by them; for any other call the server answers 404.</text>
+</svg>

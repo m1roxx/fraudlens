@@ -5,6 +5,7 @@ from sqlalchemy import exists, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from fraudlens.modules.calls.domain.call import (
+    Assignee,
     Call,
     CallLanguage,
     Reviewer,
@@ -15,7 +16,7 @@ from fraudlens.modules.calls.domain.call import (
     TranscriptSegment,
     Verdict,
 )
-from fraudlens.modules.calls.domain.ports import CallQuery
+from fraudlens.modules.calls.domain.ports import UNASSIGNED, CallQuery
 from fraudlens.modules.calls.infrastructure.tables import call_number_seq, calls, transcript_segments
 from fraudlens.shared.application.uow import Collect
 from fraudlens.shared.domain.pagination import Page
@@ -37,6 +38,7 @@ def _to_call(row: Any, transcript: list[TranscriptSegment]) -> Call:
         reviewed_by=Reviewer(id=row.reviewed_by_id, name=row.reviewed_by_name)
         if row.reviewed_by_id
         else None,
+        assignee=Assignee(id=row.assignee_id, name=row.assignee_name) if row.assignee_id else None,
         ground_truth=Verdict(row.ground_truth) if row.ground_truth else None,
         uploaded_by=row.uploaded_by,
         audio_key=row.audio_key,
@@ -60,6 +62,8 @@ def _to_row(call: Call) -> dict[str, Any]:
         "review_status": call.review_status.value,
         "reviewed_by_id": call.reviewed_by.id if call.reviewed_by else None,
         "reviewed_by_name": call.reviewed_by.name if call.reviewed_by else None,
+        "assignee_id": call.assignee.id if call.assignee else None,
+        "assignee_name": call.assignee.name if call.assignee else None,
         "ground_truth": call.ground_truth.value if call.ground_truth else None,
         "uploaded_by": call.uploaded_by,
         "audio_key": call.audio_key,
@@ -117,6 +121,17 @@ class SqlCallRepository:
             conditions.append(calls.c.review_status == query.status.value)
         if query.language:
             conditions.append(calls.c.language == query.language.value)
+        if query.assignee:
+            conditions.append(
+                calls.c.assignee_id.is_(None)
+                if query.assignee == UNASSIGNED
+                else calls.c.assignee_id == query.assignee
+            )
+        if query.open_to_analyst:
+            conditions.append(
+                (calls.c.assignee_id == query.open_to_analyst)
+                | (calls.c.uploaded_by == query.open_to_analyst)
+            )
         if text := query.text.strip():
             pattern = f"%{_escape_like(text)}%"
             in_transcript = exists().where(

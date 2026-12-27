@@ -12,6 +12,11 @@ class ScoresOut(ApiModel):
     fused: float
 
 
+class AssigneeOut(ApiModel):
+    id: str
+    name: str
+
+
 class CallSummaryOut(ApiModel):
     id: str
     started_at: datetime
@@ -22,6 +27,7 @@ class CallSummaryOut(ApiModel):
     predicted: Verdict
     detection_delay_sec: float | None
     review_status: ReviewStatus
+    assignee: AssigneeOut | None
 
 
 class TranscriptSegmentOut(ApiModel):
@@ -53,6 +59,18 @@ class CallPageOut(ApiModel):
     total: int
     page: int
     page_size: int
+
+
+class AnalystWorkloadOut(ApiModel):
+    id: str
+    name: str
+    pending: int
+    total: int
+
+
+class AssignmentIn(ApiModel):
+    # Required, so that an empty body does not take the call back by accident.
+    assignee_id: str | None
 
 
 class ReviewIn(ApiModel):

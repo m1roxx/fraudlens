@@ -36,6 +36,9 @@ calls = Table(
     # The reviewer's name is kept as it was at the time of the review.
     Column("reviewed_by_id", String(36)),
     Column("reviewed_by_name", String(200)),
+    # The analyst who has to review the call. Empty: nobody is assigned.
+    Column("assignee_id", String(36), index=True),
+    Column("assignee_name", String(200)),
     Column("ground_truth", String(10)),
     Column("uploaded_by", String(36)),
     Column("audio_key", String(100)),

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FraudLens API
-  version: 0.4.0
+  version: 0.5.0
   description: >
     Contract between the FraudLens frontend and the call-analysis service.
     The frontend generates its types from this file (`pnpm gen:api`), the
@@ -11,6 +11,13 @@ info:
     Every error has the `ErrorBody` shape. Besides the statuses listed per
     operation, any authenticated operation can answer 401, and a request that
     does not match its schema is answered with 422.
+
+    `x-roles` lists the roles an operation is open to; every other role gets a 403.
+    Without it the operation is open to anyone who is signed in. The tests of the
+    backend call every operation with every role and compare the answers with it.
+    Inside an open operation the data may still be limited: an analyst works with the
+    calls assigned to them and the ones they uploaded, and any other call answers 404,
+    as if it did not exist.
 servers:
   - url: /api/v1
 security:
@@ -75,6 +82,7 @@ paths:
     get:
       tags: [users]
       operationId: listUsers
+      x-roles: [admin]
       description: Administrators only.
       responses:
         '200':
@@ -91,6 +99,7 @@ paths:
     patch:
       tags: [users]
       operationId: updateUserRole
+      x-roles: [admin]
       description: Administrators only. An administrator cannot change their own role.
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string } }
@@ -114,6 +123,7 @@ paths:
     get:
       tags: [calls]
       operationId: listCalls
+      x-roles: [analyst, manager]
       parameters:
         - name: status
           in: query
@@ -124,6 +134,10 @@ paths:
         - name: q
           in: query
           description: Full-text search over the call id and the transcript.
+          schema: { type: string }
+        - name: assignee
+          in: query
+          description: The id of an analyst, or `none` for the calls nobody is assigned to.
           schema: { type: string }
         - name: page
           in: query
@@ -138,11 +152,13 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CallPage' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
 
   /calls/{callId}:
     get:
       tags: [calls]
       operationId: getCall
+      x-roles: [analyst, manager]
       parameters:
         - $ref: '#/components/parameters/CallId'
       responses:
@@ -151,12 +167,14 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CallDetail' }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
   /calls/{callId}/review:
     post:
       tags: [calls]
       operationId: reviewCall
+      x-roles: [analyst, manager]
       parameters:
         - $ref: '#/components/parameters/CallId'
       requestBody:
@@ -170,12 +188,56 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CallDetail' }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+
+  /calls/{callId}/assignment:
+    put:
+      tags: [calls]
+      operationId: assignCall
+      x-roles: [manager]
+      description: >
+        Gives the call to an analyst, or takes it back with a null. From then on only this
+        analyst, the uploader and the managers can open the call. The analyst is notified.
+      parameters:
+        - $ref: '#/components/parameters/CallId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignmentRequest' }
+      responses:
+        '200':
+          description: The call after the assignment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallSummary' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /analysts:
+    get:
+      tags: [calls]
+      operationId: listAnalysts
+      x-roles: [manager]
+      responses:
+        '200':
+          description: Everyone a call can be assigned to, with their workload, by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AnalystWorkload' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
 
   /calls/{callId}/audio:
     get:
       tags: [calls]
       operationId: getCallAudio
+      x-roles: [analyst, manager]
       description: The recording of a call that came from an uploaded file. Calls of the synthetic corpus have none.
       parameters:
         - $ref: '#/components/parameters/CallId'
@@ -186,12 +248,14 @@ paths:
             audio/*:
               schema: { type: string, format: binary }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
   /analyses:
     post:
       tags: [analyses]
       operationId: submitAnalysis
+      x-roles: [analyst, manager]
       description: >
         Uploads a recording and queues its analysis. The answer is the job;
         poll `GET /analyses/{analysisId}` until its status is `done` (then
@@ -217,12 +281,14 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AnalysisJob' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
         '415': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
     get:
       tags: [analyses]
       operationId: listAnalyses
+      x-roles: [analyst, manager]
       responses:
         '200':
           description: Analyses requested by the current user, newest first
@@ -232,12 +298,14 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/AnalysisJob' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
 
   /analyses/{analysisId}:
     get:
       tags: [analyses]
       operationId: getAnalysis
-      description: The requester and administrators only; for anyone else the job does not exist.
+      x-roles: [analyst, manager]
+      description: The requester and managers only; for another analyst the job does not exist.
       parameters:
         - { name: analysisId, in: path, required: true, schema: { type: string } }
       responses:
@@ -247,6 +315,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AnalysisJob' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
   /analytics/summary:
@@ -264,6 +333,7 @@ paths:
     get:
       tags: [corpus]
       operationId: getCorpus
+      x-roles: [analyst, manager]
       description: >
         The whole text corpus in one answer, about 2 MB. It is a fixed research data set:
         the client filters and sorts it, and recomputes the metrics for any threshold.
@@ -274,17 +344,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Corpus' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
 
   /experiments:
     get:
       tags: [experiments]
       operationId: getExperiments
+      x-roles: [manager]
       responses:
         '200':
           description: Model comparison and the streaming trade-off
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ExperimentsReport' }
+        '403': { $ref: '#/components/responses/Error' }
 
   /notifications:
     get:
@@ -337,7 +410,10 @@ components:
 
     Role:
       type: string
-      enum: [analyst, admin]
+      enum: [analyst, manager, admin]
+      description: >
+        `analyst` reviews the calls assigned to them, `manager` sees every call and
+        assigns them, `admin` manages the accounts and opens no calls.
 
     User:
       type: object
@@ -423,7 +499,7 @@ components:
     CallSummary:
       type: object
       required:
-        [id, startedAt, durationSec, language, scenario, scores, predicted, detectionDelaySec, reviewStatus]
+        [id, startedAt, durationSec, language, scenario, scores, predicted, detectionDelaySec, reviewStatus, assignee]
       properties:
         id: { type: string }
         startedAt: { type: string, format: date-time }
@@ -442,6 +518,33 @@ components:
             Seconds from the start of the call to the alert, in call time (without
             the time the analysis takes); null if no alert was raised.
         reviewStatus: { $ref: '#/components/schemas/ReviewStatus' }
+        assignee:
+          description: The analyst who has to review the call; null while nobody is assigned.
+          anyOf:
+            - $ref: '#/components/schemas/Assignee'
+            - type: 'null'
+
+    Assignee:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string, description: The name at the time of the assignment. }
+
+    AnalystWorkload:
+      type: object
+      required: [id, name, pending, total]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        pending: { type: integer, description: Assigned calls that wait for a review. }
+        total: { type: integer, description: All assigned calls. }
+
+    AssignmentRequest:
+      type: object
+      required: [assigneeId]
+      properties:
+        assigneeId: { type: [string, 'null'] }
 
     TranscriptSegment:
       type: object

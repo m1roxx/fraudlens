@@ -1,13 +1,16 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit';
 import { toast } from 'sonner';
 
+import { assignCall } from '@/features/assign-call';
 import { changeUserRoleApi } from '@/features/change-user-role';
 import { reviewCallApi } from '@/features/review-call';
 import { uploadRecordingApi } from '@/features/upload-recording';
 import { analysisApi, isFinished } from '@/entities/analysis';
+import { refreshAssignments } from '@/entities/assignment';
 import { notificationAdded } from '@/entities/notification';
-import { baseApi, sessionExpired, type AnalysisJob } from '@/shared/api';
+import { accessDenied, baseApi, sessionExpired, type AnalysisJob } from '@/shared/api';
 import { i18n } from '@/shared/i18n';
+import type { AppThunkDispatch } from '@/shared/lib/redux';
 
 /**
  * Communication between slices that must not know about each other.
@@ -85,6 +88,42 @@ export function createAppListeners() {
     matcher: changeUserRoleApi.endpoints.changeUserRole.matchRejected,
     effect: (action) => {
       toast.error(i18n.t('users.roleFailed', { name: action.meta.arg.originalArgs.name }));
+    },
+  });
+
+  // assign-call -> assignment, call: the queues are thunks of their own, the calls are in the RTK Query cache.
+  listeners.startListening({
+    actionCreator: assignCall.fulfilled,
+    effect: (action, api) => {
+      const { callId: id, assignee } = action.meta.arg;
+      (api.dispatch as AppThunkDispatch)(refreshAssignments());
+      api.dispatch(
+        baseApi.util.invalidateTags([
+          { type: 'Call', id: 'LIST' },
+          { type: 'Call', id },
+        ]),
+      );
+      toast.success(
+        assignee
+          ? i18n.t('assignments.done', { id, name: assignee.name })
+          : i18n.t('assignments.takenBack', { id }),
+      );
+    },
+  });
+
+  listeners.startListening({
+    actionCreator: assignCall.rejected,
+    effect: (action) => {
+      toast.error(i18n.t('assignments.failed', { id: action.meta.arg.callId }));
+    },
+  });
+
+  // The server refused the role, so the interface has an old one: an administrator has changed it.
+  // With the new role the navigation and the route guards close what is no longer open.
+  listeners.startListening({
+    actionCreator: accessDenied,
+    effect: (_action, api) => {
+      api.dispatch(baseApi.util.invalidateTags(['Me']));
     },
   });
 

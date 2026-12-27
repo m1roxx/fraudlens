@@ -15,6 +15,7 @@ import { Logo } from '@/shared/ui/logo';
 /** The accounts that exist in the mock API, one for each role. */
 const DEMO_ACCOUNTS = {
   analyst: { email: 'researcher@fraudlens.dev', password: 'demo1234' },
+  manager: { email: 'manager@fraudlens.dev', password: 'demo1234' },
   admin: { email: 'admin@fraudlens.dev', password: 'demo1234' },
 } as const;
 type DemoRole = keyof typeof DEMO_ACCOUNTS;
@@ -45,18 +46,18 @@ export function LoginPage() {
           {env.useMockApi && (
             <div className="grid gap-2">
               <p className="text-xs text-muted-foreground">{t('auth.demoHint')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {(['analyst', 'admin'] as const).map((role) => (
+              <div className="flex flex-wrap gap-2">
+                {(['analyst', 'manager', 'admin'] as const).map((role) => (
                   <Button
                     key={role}
                     type="button"
                     size="sm"
                     variant="outline"
-                    className={cn(demoRole === role && 'border-foreground bg-muted')}
+                    className={cn('flex-1', demoRole === role && 'border-foreground bg-muted')}
                     aria-pressed={demoRole === role}
                     onClick={() => setDemoRole(role)}
                   >
-                    {t(role === 'admin' ? 'auth.demoAdmin' : 'auth.demoAnalyst')}
+                    {t(`role.${role}`)}
                   </Button>
                 ))}
               </div>

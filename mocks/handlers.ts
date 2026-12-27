@@ -2,7 +2,9 @@ import { delay, http, HttpResponse, type HttpHandler } from 'msw';
 
 import type {
   AnalysisJob,
+  AnalystWorkload,
   AnalyticsSummary,
+  AssignmentRequest,
   CallDetail,
   CallLanguage,
   CallPage,
@@ -13,6 +15,7 @@ import type {
   LoginResponse,
   ReviewRequest,
   ReviewStatus,
+  Role,
   Scenario,
   User,
   UserRoleUpdate,
@@ -53,6 +56,7 @@ const toSummary = ({
   hasRecording: _h,
   groundTruth: _g,
   recording: _a,
+  uploadedBy: _u,
   ...summary
 }: StoredCall): CallSummary => summary;
 
@@ -63,7 +67,11 @@ export const MOCK_ANALYSIS_MS = 2500;
 
 const AUDIO_FILE = /\.(wav|mp3|ogg|opus|flac|m4a|webm)$/i;
 
-const toDetail = ({ groundTruth: _g, recording: _a, ...detail }: StoredCall): CallDetail => detail;
+const toDetail = ({ groundTruth: _g, recording: _a, uploadedBy: _u, ...detail }: StoredCall): CallDetail => detail;
+
+/** Managers open every call, an analyst only the assigned and the uploaded ones. The backend has the same rule. */
+const isOpenTo = (call: StoredCall, user: StoredUser) =>
+  user.role === 'manager' || (user.role === 'analyst' && (call.assignee?.id === user.id || call.uploadedBy === user.id));
 
 function buildSummary(db: MockDb, now: number): AnalyticsSummary {
   const { calls } = db;
@@ -146,6 +154,7 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       // The uploaded file becomes the recording of that call, so the player has something to play.
       call.recording = job.file;
       call.hasRecording = true;
+      call.uploadedBy = job.requestedBy;
     }
     db.notifications.unshift({
       id: `n-a-${job.id}`,
@@ -154,11 +163,25 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
       body: `Call ${job.callId}: ${call?.predicted === 'fraud' ? 'fraud suspected' : 'no fraud detected'}.`,
       createdAt: job.finishedAt,
       read: false,
+      userId: job.requestedBy,
     });
     return job;
   };
   const unauthorized = () => error(401, 'unauthorized', 'Sign in to continue.');
-  const forbidden = () => error(403, 'forbidden', 'Only an administrator can do this.');
+  const forbidden = () => error(403, 'forbidden', 'Your role does not allow this.');
+  const callNotFound = () => error(404, 'not_found', 'Call not found.');
+
+  /** The checks every request starts with: the token, the role and the simulated network. */
+  const enter = async (request: Request, roles: Role[]): Promise<StoredUser | Response> => {
+    const user = authenticate(request);
+    if (!user) return unauthorized();
+    if (!roles.includes(user.role)) return forbidden();
+    return (await simulateNetwork()) ?? user;
+  };
+  /** A call of someone else looks the same as a missing one. */
+  const openCall = (id: unknown, user: StoredUser) => db.calls.find((call) => call.id === id && isOpenTo(call, user));
+  const inbox = (user: StoredUser) => db.notifications.filter(({ userId }) => !userId || userId === user.id);
+  const analysts = () => db.users.filter((user) => user.role === 'analyst');
 
   return [
     http.post(api('/auth/login'), async ({ request }) => {
@@ -192,20 +215,14 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     }),
 
     http.get(api('/users'), async ({ request }) => {
-      const user = authenticate(request);
-      if (!user) return unauthorized();
-      if (user.role !== 'admin') return forbidden();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['admin']);
+      if (user instanceof Response) return user;
       return json(db.users.map(toUser));
     }),
 
     http.patch(api('/users/:userId'), async ({ request, params }) => {
-      const user = authenticate(request);
-      if (!user) return unauthorized();
-      if (user.role !== 'admin') return forbidden();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['admin']);
+      if (user instanceof Response) return user;
       const target = db.users.find((candidate) => candidate.id === params.userId);
       if (!target) return error(404, 'not_found', 'No such user.');
       if (target.id === user.id) return error(409, 'own_role', 'You cannot change your own role.');
@@ -214,19 +231,21 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     }),
 
     http.get(api('/calls'), async ({ request }) => {
-      if (!authenticate(request)) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
 
       const params = new URL(request.url).searchParams;
       const status = params.get('status') as ReviewStatus | null;
       const language = params.get('language') as CallLanguage | null;
+      const assignee = params.get('assignee');
       const q = (params.get('q') ?? '').trim().toLowerCase();
       const page = Math.max(1, Number(params.get('page') ?? 1));
       const pageSize = Math.min(100, Math.max(1, Number(params.get('pageSize') ?? 10)));
 
       const filtered = db.calls.filter(
         (call) =>
+          isOpenTo(call, user) &&
+          (!assignee || (assignee === 'none' ? call.assignee === null : call.assignee?.id === assignee)) &&
           (!status || call.reviewStatus === status) &&
           (!language || call.language === language) &&
           (!q ||
@@ -242,31 +261,68 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     }),
 
     http.get(api('/calls/:callId'), async ({ request, params }) => {
-      if (!authenticate(request)) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
-      const call = db.calls.find((candidate) => candidate.id === params.callId);
-      return call ? json(toDetail(call)) : error(404, 'not_found', 'Call not found.');
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
+      const call = openCall(params.callId, user);
+      return call ? json(toDetail(call)) : callNotFound();
     }),
 
     http.post(api('/calls/:callId/review'), async ({ request, params }) => {
-      const user = authenticate(request);
-      if (!user) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
-      const call = db.calls.find((candidate) => candidate.id === params.callId);
-      if (!call) return error(404, 'not_found', 'Call not found.');
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
+      const call = openCall(params.callId, user);
+      if (!call) return callNotFound();
       const body = (await request.json()) as ReviewRequest;
       call.reviewStatus = body.label === 'fraud' ? 'confirmed_fraud' : 'confirmed_legit';
       call.reviewedBy = user.name;
       return json(toDetail(call));
     }),
 
+    http.put(api('/calls/:callId/assignment'), async ({ request, params }) => {
+      const user = await enter(request, ['manager']);
+      if (user instanceof Response) return user;
+      const call = openCall(params.callId, user);
+      if (!call) return callNotFound();
+      const { assigneeId } = (await request.json()) as AssignmentRequest;
+      const analyst = analysts().find((candidate) => candidate.id === assigneeId);
+      if (assigneeId !== null && !analyst) {
+        return error(422, 'not_an_analyst', 'A call can be assigned to an analyst only.');
+      }
+      if (analyst && call.assignee?.id !== analyst.id) {
+        db.notifications.unshift({
+          id: `n-c-${db.notifications.length + 1}`,
+          kind: 'info',
+          title: 'A call to review',
+          body: `${user.name} assigned call ${call.id} to you.`,
+          createdAt: new Date().toISOString(),
+          read: false,
+          userId: analyst.id,
+        });
+      }
+      call.assignee = analyst ? { id: analyst.id, name: analyst.name } : null;
+      return json(toSummary(call));
+    }),
+
+    http.get(api('/analysts'), async ({ request }) => {
+      const user = await enter(request, ['manager']);
+      if (user instanceof Response) return user;
+      return json(
+        analysts()
+          .map(({ id, name }): AnalystWorkload => {
+            const assigned = db.calls.filter((call) => call.assignee?.id === id);
+            const pending = assigned.filter((call) => call.reviewStatus === 'pending').length;
+            return { id, name, pending, total: assigned.length };
+          })
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      );
+    }),
+
     // Only the calls an upload was attached to have a recording; the synthetic corpus has none.
-    http.get(api('/calls/:callId/audio'), ({ request, params }) => {
-      if (!authenticate(request)) return unauthorized();
-      const call = db.calls.find((candidate) => candidate.id === params.callId);
-      if (!call) return error(404, 'not_found', 'Call not found.');
+    http.get(api('/calls/:callId/audio'), async ({ request, params }) => {
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
+      const call = openCall(params.callId, user);
+      if (!call) return callNotFound();
       if (!call.recording) return error(404, 'no_recording', 'This call has no recording.');
       return new HttpResponse(call.recording, {
         headers: { 'Content-Type': call.recording.type || 'application/octet-stream' },
@@ -275,10 +331,8 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
 
     // The mock analyses nothing: after a short wait the job points to a call that already exists.
     http.post(api('/analyses'), async ({ request }) => {
-      const user = authenticate(request);
-      if (!user) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
       const file = (await request.formData()).get('file');
       // Not `instanceof File`: in the tests the file comes from Node's fetch, whose File is another class.
       if (file === null || typeof file === 'string') return error(422, 'validation_error', 'file: Field required');
@@ -303,6 +357,7 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     http.get(api('/analyses'), ({ request }) => {
       const user = authenticate(request);
       if (!user) return unauthorized();
+      if (user.role === 'admin') return forbidden();
       return json(
         db.analyses
           .filter((job) => job.requestedBy === user.id)
@@ -314,9 +369,10 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
     http.get(api('/analyses/:analysisId'), ({ request, params }) => {
       const user = authenticate(request);
       if (!user) return unauthorized();
+      if (user.role === 'admin') return forbidden();
       const job = db.analyses.find(
         (candidate) =>
-          candidate.id === params.analysisId && (candidate.requestedBy === user.id || user.role === 'admin'),
+          candidate.id === params.analysisId && (candidate.requestedBy === user.id || user.role === 'manager'),
       );
       return job ? json(toJob(settle(job))) : error(404, 'not_found', 'Analysis not found.');
     }),
@@ -330,28 +386,28 @@ export function createHandlers(db: MockDb = createDb()): HttpHandler[] {
 
     // The file is large, so it is a separate chunk that is loaded with the first request.
     http.get(api('/corpus'), async ({ request }) => {
-      if (!authenticate(request)) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['analyst', 'manager']);
+      if (user instanceof Response) return user;
       const { default: body } = await import('../data/corpus.json?raw');
       return new HttpResponse(body, { headers: { 'Content-Type': 'application/json' } });
     }),
 
     http.get(api('/experiments'), async ({ request }) => {
-      if (!authenticate(request)) return unauthorized();
-      const failure = await simulateNetwork();
-      if (failure) return failure;
+      const user = await enter(request, ['manager']);
+      if (user instanceof Response) return user;
       return json(EXPERIMENTS);
     }),
 
     http.get(api('/notifications'), ({ request }) => {
-      if (!authenticate(request)) return unauthorized();
-      return json(db.notifications);
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      return json(inbox(user).map(({ userId: _u, ...notification }) => notification));
     }),
 
     http.post(api('/notifications/read-all'), ({ request }) => {
-      if (!authenticate(request)) return unauthorized();
-      for (const notification of db.notifications) notification.read = true;
+      const user = authenticate(request);
+      if (!user) return unauthorized();
+      for (const notification of inbox(user)) notification.read = true;
       return new HttpResponse(null, { status: 204 });
     }),
   ];
